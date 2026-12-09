@@ -31,10 +31,10 @@ func receive(t *testing.T, ch <-chan []byte) []byte {
 
 func TestWatchStartsWithLatestValue(t *testing.T) {
 	b := newTestBroker(t)
-	require.NoError(t, b.Put(t.Context(), "radarr.queue", []byte("old")))
-	require.NoError(t, b.Put(t.Context(), "radarr.queue", []byte("latest")))
+	require.NoError(t, b.Put(t.Context(), "movies", []byte("old")))
+	require.NoError(t, b.Put(t.Context(), "movies", []byte("latest")))
 
-	ch, err := b.Watch(t.Context(), "radarr.queue")
+	ch, err := b.Watch(t.Context(), "movies")
 	require.NoError(t, err)
 
 	assert.Equal(t, []byte("latest"), receive(t, ch))
@@ -42,20 +42,20 @@ func TestWatchStartsWithLatestValue(t *testing.T) {
 
 func TestWatchReceivesUpdates(t *testing.T) {
 	b := newTestBroker(t)
-	ch, err := b.Watch(t.Context(), "radarr.queue")
+	ch, err := b.Watch(t.Context(), "movies")
 	require.NoError(t, err)
 
-	require.NoError(t, b.Put(t.Context(), "radarr.queue", []byte("first")))
+	require.NoError(t, b.Put(t.Context(), "movies", []byte("first")))
 	assert.Equal(t, []byte("first"), receive(t, ch))
 
-	require.NoError(t, b.Put(t.Context(), "radarr.queue", []byte("second")))
+	require.NoError(t, b.Put(t.Context(), "movies", []byte("second")))
 	assert.Equal(t, []byte("second"), receive(t, ch))
 }
 
 func TestWatchClosesWhenContextCancelled(t *testing.T) {
 	b := newTestBroker(t)
 	ctx, cancel := context.WithCancel(t.Context())
-	ch, err := b.Watch(ctx, "radarr.queue")
+	ch, err := b.Watch(ctx, "movies")
 	require.NoError(t, err)
 
 	cancel()

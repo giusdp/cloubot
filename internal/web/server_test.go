@@ -14,7 +14,7 @@ import (
 )
 
 func newTestServer(addr string, watcher QueueWatcher) *Server {
-	return NewServer(addr, fstest.MapFS{}, watcher, map[string]string{"test": testKey}, slog.New(slog.DiscardHandler))
+	return NewServer(addr, fstest.MapFS{}, watcher, []string{"test"}, slog.New(slog.DiscardHandler))
 }
 
 func TestServerShutsDownOnContextCancel(t *testing.T) {

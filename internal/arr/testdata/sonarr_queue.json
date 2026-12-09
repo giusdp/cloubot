@@ -1,0 +1,89 @@
+{
+  "page": 1,
+  "pageSize": 1000,
+  "sortKey": "timeleft",
+  "sortDirection": "descending",
+  "totalRecords": 3,
+  "records": [
+    {
+      "seriesId": 1,
+      "episodeId": 11,
+      "seasonNumber": 1,
+      "series": {
+        "title": "Fake Drama",
+        "year": 2020,
+        "seriesType": "standard",
+        "images": [
+          {"coverType": "banner", "remoteUrl": "https://images.example.com/fake-drama-banner.jpg"},
+          {"coverType": "poster", "remoteUrl": "https://images.example.com/fake-drama-poster.jpg"}
+        ],
+        "id": 1
+      },
+      "episode": {"seasonNumber": 1, "episodeNumber": 2, "title": "The Second One", "id": 11},
+      "size": 2000000000,
+      "title": "Fake.Drama.S01E02.1080p",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "0000000000000000000000000000000000000011",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "sizeleft": 500000000,
+      "timeleft": "00:05:00",
+      "id": 201
+    },
+    {
+      "seriesId": 2,
+      "episodeId": 22,
+      "seasonNumber": 2,
+      "series": {
+        "title": "Fake Anime",
+        "year": 2018,
+        "seriesType": "anime",
+        "images": [
+          {"coverType": "poster", "remoteUrl": "https://image.tmdb.org/t/p/original/fake-anime-poster.jpg"}
+        ],
+        "id": 2
+      },
+      "episode": {"seasonNumber": 2, "episodeNumber": 5, "title": "Episode Five", "id": 22},
+      "size": 1000000000,
+      "title": "[Group] Fake Anime - 17 [1080p]",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "0000000000000000000000000000000000000022",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "sizeleft": 1000000000,
+      "timeleft": "1.02:03:04",
+      "id": 202
+    },
+    {
+      "seriesId": 3,
+      "episodeId": 33,
+      "seasonNumber": 2026,
+      "series": {
+        "title": "Fake Late Show",
+        "year": 2015,
+        "seriesType": "daily",
+        "images": [],
+        "id": 3
+      },
+      "episode": {"seasonNumber": 2026, "episodeNumber": 12, "title": "Guest Night", "id": 33},
+      "size": 0,
+      "title": "Fake.Late.Show.2026.01.12",
+      "status": "queued",
+      "trackedDownloadStatus": "warning",
+      "trackedDownloadState": "importPending",
+      "statusMessages": [],
+      "errorMessage": "No files found are eligible for import",
+      "downloadId": "0000000000000000000000000000000000000033",
+      "protocol": "usenet",
+      "downloadClient": "SABnzbd",
+      "sizeleft": 0,
+      "id": 203
+    }
+  ]
+}

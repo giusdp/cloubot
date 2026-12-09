@@ -10,6 +10,7 @@ type QueueItem struct {
 	ID        int           `json:"id"`
 	Title     string        `json:"title"`
 	Year      int           `json:"year"`
+	Episode   string        `json:"episode,omitempty"`
 	Status    string        `json:"status"`
 	State     string        `json:"state"`
 	Message   string        `json:"message,omitempty"`
@@ -20,14 +21,58 @@ type QueueItem struct {
 	PosterURL string        `json:"posterUrl,omitempty"`
 }
 
+type queueRecord struct {
+	ID                   int     `json:"id"`
+	Status               string  `json:"status"`
+	TrackedDownloadState string  `json:"trackedDownloadState"`
+	ErrorMessage         string  `json:"errorMessage"`
+	Size                 float64 `json:"size"`
+	SizeLeft             float64 `json:"sizeleft"`
+	TimeLeft             string  `json:"timeleft"`
+}
+
+func (r queueRecord) item(m media) QueueItem {
+	size, sizeLeft := int64(r.Size), int64(r.SizeLeft)
+	return QueueItem{
+		ID:        r.ID,
+		Title:     m.Title,
+		Year:      m.Year,
+		PosterURL: posterURL(m.Images),
+		Status:    r.Status,
+		State:     r.TrackedDownloadState,
+		Message:   r.ErrorMessage,
+		Size:      size,
+		SizeLeft:  sizeLeft,
+		Progress:  progress(size, sizeLeft),
+		TimeLeft:  parseTimeLeft(r.TimeLeft),
+	}
+}
+
+type media struct {
+	Title  string  `json:"title"`
+	Year   int     `json:"year"`
+	Images []image `json:"images"`
+}
+
+type image struct {
+	CoverType string `json:"coverType"`
+	RemoteURL string `json:"remoteUrl"`
+}
+
 const tmdbOriginal = "https://image.tmdb.org/t/p/original/"
 
-// posterThumb swaps a full-size TMDB poster for a small one; the dashboard shows it at thumbnail size.
-func posterThumb(url string) string {
-	if path, ok := strings.CutPrefix(url, tmdbOriginal); ok {
-		return "https://image.tmdb.org/t/p/w154/" + path
+// Full-size TMDB posters are megabytes; the dashboard only needs a thumbnail.
+func posterURL(images []image) string {
+	for _, img := range images {
+		if img.CoverType != "poster" {
+			continue
+		}
+		if path, ok := strings.CutPrefix(img.RemoteURL, tmdbOriginal); ok {
+			return "https://image.tmdb.org/t/p/w154/" + path
+		}
+		return img.RemoteURL
 	}
-	return url
+	return ""
 }
 
 func progress(size, sizeLeft int64) float64 {

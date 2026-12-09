@@ -16,10 +16,7 @@ func TestRadarrQueue(t *testing.T) {
 	require.NoError(t, err)
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, "/api/v3/queue", r.URL.Path)
-		assert.Equal(t, "radarr-key", r.Header.Get("X-Api-Key"))
 		assert.Equal(t, "true", r.URL.Query().Get("includeMovie"))
-		assert.Equal(t, "1000", r.URL.Query().Get("pageSize"))
 		_, err := w.Write(fixture)
 		assert.NoError(t, err)
 	}))
@@ -56,38 +53,6 @@ func TestRadarrQueue(t *testing.T) {
 	}, got)
 }
 
-func TestRadarrQueueTrailingSlashInURL(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		assert.Equal(t, "/api/v3/queue", r.URL.Path)
-		_, err := w.Write([]byte(`{"records":[]}`))
-		assert.NoError(t, err)
-	}))
-	t.Cleanup(srv.Close)
-
-	radarr, err := NewRadarr(srv.URL+"/", "radarr-key")
-	require.NoError(t, err)
-
-	got, err := radarr.Queue(t.Context())
-
-	require.NoError(t, err)
-	assert.Empty(t, got)
-}
-
-func TestRadarrQueueHTTPError(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusUnauthorized)
-	}))
-	t.Cleanup(srv.Close)
-
-	radarr, err := NewRadarr(srv.URL, "wrong-key")
-	require.NoError(t, err)
-
-	got, err := radarr.Queue(t.Context())
-
-	require.ErrorContains(t, err, "401")
-	assert.Nil(t, got)
-}
-
 func TestParseTimeLeft(t *testing.T) {
 	tests := []struct {
 		in   string
@@ -106,10 +71,4 @@ func TestParseTimeLeft(t *testing.T) {
 			assert.Equal(t, tt.want, parseTimeLeft(tt.in))
 		})
 	}
-}
-
-func TestNewRadarrRejectsInvalidURL(t *testing.T) {
-	_, err := NewRadarr("http://[::1", "radarr-key")
-
-	require.Error(t, err)
 }

@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const testKey = "radarr.queue"
+const testKey = "movies"
 
 type sourceResult struct {
 	items []arr.QueueItem

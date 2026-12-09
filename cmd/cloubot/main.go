@@ -58,16 +58,29 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("create radarr client: %w", err)
 	}
-	radarrPoller := poller.New(radarr, brk, broker.RadarrQueueKey, cfg.PollInterval, logger)
+	sonarr, err := arr.NewSonarr(cfg.SonarrURL, cfg.SonarrAPIKey)
+	if err != nil {
+		return fmt.Errorf("create sonarr client: %w", err)
+	}
 
-	streams := map[string]string{"radarr": broker.RadarrQueueKey}
-	srv := web.NewServer(cfg.HTTPAddr, miniapp.FS(), brk, streams, logger)
+	feeds := map[string]poller.Source{
+		"movies": radarr,
+		"shows":  sonarr.Shows(),
+		"anime":  sonarr.Anime(),
+	}
 
 	g, ctx := errgroup.WithContext(ctx)
 
+	names := make([]string, 0, len(feeds))
+	for name, source := range feeds {
+		names = append(names, name)
+		p := poller.New(source, brk, name, cfg.PollInterval, logger)
+		g.Go(func() error { return p.Run(ctx) })
+	}
+
+	srv := web.NewServer(cfg.HTTPAddr, miniapp.FS(), brk, names, logger)
 	g.Go(func() error { return b.Run(ctx) })
 	g.Go(func() error { return srv.Run(ctx) })
-	g.Go(func() error { return radarrPoller.Run(ctx) })
 
 	return g.Wait()
 }

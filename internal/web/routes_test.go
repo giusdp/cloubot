@@ -28,8 +28,8 @@ func TestRouter(t *testing.T) {
 		{"serves index at root", http.MethodGet, "/", http.StatusOK, "<h1>cloubot</h1>"},
 		{"serves assets", http.MethodGet, "/assets/app.js", http.StatusOK, "console.log('hi')"},
 		{"unknown path", http.MethodGet, "/nope", http.StatusNotFound, ""},
-		{"queue stream for a source", http.MethodGet, "/api/queue/radarr/stream", http.StatusOK, "retry: 5000\n\ndata: []\n\n"},
-		{"queue stream for an unknown source", http.MethodGet, "/api/queue/sonarr/stream", http.StatusNotFound, ""},
+		{"queue stream for a source", http.MethodGet, "/api/queue/movies/stream", http.StatusOK, "retry: 5000\n\ndata: []\n\n"},
+		{"queue stream for an unknown source", http.MethodGet, "/api/queue/unknown/stream", http.StatusNotFound, ""},
 	}
 
 	for _, tt := range tests {
@@ -38,7 +38,7 @@ func TestRouter(t *testing.T) {
 			req := httptest.NewRequest(tt.method, tt.path, nil)
 
 			watcher := &fakeWatcher{values: [][]byte{[]byte("[]")}}
-			newRouter(static, watcher, map[string]string{"radarr": testKey}, slog.New(slog.DiscardHandler)).ServeHTTP(rec, req)
+			newRouter(static, watcher, []string{"movies"}, slog.New(slog.DiscardHandler)).ServeHTTP(rec, req)
 
 			assert.Equal(t, tt.wantStatus, rec.Code)
 			if tt.wantBody != "" {
@@ -46,4 +46,14 @@ func TestRouter(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestRouterStreamWatchesFeedName(t *testing.T) {
+	watcher := &fakeWatcher{}
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/api/queue/movies/stream", nil)
+
+	newRouter(fstest.MapFS{}, watcher, []string{"movies"}, slog.New(slog.DiscardHandler)).ServeHTTP(rec, req)
+
+	assert.Equal(t, "movies", watcher.key)
 }

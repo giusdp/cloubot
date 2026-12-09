@@ -9,13 +9,13 @@ import (
 
 const keepAliveInterval = 25 * time.Second
 
-func newRouter(static fs.FS, watcher QueueWatcher, streams map[string]string, logger *slog.Logger) http.Handler {
+func newRouter(static fs.FS, watcher QueueWatcher, feeds []string, logger *slog.Logger) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
-	for source, key := range streams {
-		mux.HandleFunc("GET /api/queue/"+source+"/stream", queueStream(watcher, key, keepAliveInterval, logger))
+	for _, feed := range feeds {
+		mux.HandleFunc("GET /api/queue/"+feed+"/stream", queueStream(watcher, feed, keepAliveInterval, logger))
 	}
 	mux.Handle("GET /", http.FileServerFS(static))
 	return mux

@@ -12,11 +12,7 @@ import (
 	"github.com/nats-io/nats.go/jetstream"
 )
 
-const (
-	bucket = "cloubot"
-
-	RadarrQueueKey = "radarr.queue"
-)
+const bucket = "cloubot"
 
 type Broker struct {
 	ns       *server.Server

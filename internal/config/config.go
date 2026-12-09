@@ -14,6 +14,8 @@ type Config struct {
 	MiniAppURL    string        `env:"MINIAPP_URL,notEmpty"`
 	RadarrURL     string        `env:"RADARR_URL,notEmpty"`
 	RadarrAPIKey  string        `env:"RADARR_API_KEY,notEmpty"`
+	SonarrURL     string        `env:"SONARR_URL,notEmpty"`
+	SonarrAPIKey  string        `env:"SONARR_API_KEY,notEmpty"`
 	HTTPAddr      string        `env:"HTTP_ADDR" envDefault:":8080"`
 	LogLevel      string        `env:"LOG_LEVEL" envDefault:"info"`
 	LogFormat     string        `env:"LOG_FORMAT" envDefault:"json"`

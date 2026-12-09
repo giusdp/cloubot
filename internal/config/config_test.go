@@ -14,6 +14,8 @@ var validEnv = map[string]string{
 	"MINIAPP_URL":    "https://t.me/test_bot/app",
 	"RADARR_URL":     "http://radarr:7878",
 	"RADARR_API_KEY": "radarr-key",
+	"SONARR_URL":     "http://sonarr:8989",
+	"SONARR_API_KEY": "sonarr-key",
 	"HTTP_ADDR":      ":9000",
 	"LOG_LEVEL":      "debug",
 	"LOG_FORMAT":     "text",
@@ -25,6 +27,8 @@ var validConfig = Config{
 	MiniAppURL:    "https://t.me/test_bot/app",
 	RadarrURL:     "http://radarr:7878",
 	RadarrAPIKey:  "radarr-key",
+	SonarrURL:     "http://sonarr:8989",
+	SonarrAPIKey:  "sonarr-key",
 	HTTPAddr:      ":9000",
 	LogLevel:      "debug",
 	LogFormat:     "text",
@@ -71,7 +75,7 @@ func TestLoad(t *testing.T) {
 }
 
 func TestLoadRequired(t *testing.T) {
-	for _, key := range []string{"TELEGRAM_TOKEN", "MINIAPP_URL", "RADARR_URL", "RADARR_API_KEY"} {
+	for _, key := range []string{"TELEGRAM_TOKEN", "MINIAPP_URL", "RADARR_URL", "RADARR_API_KEY", "SONARR_URL", "SONARR_API_KEY"} {
 		for _, value := range []string{"", "   "} {
 			t.Run(key+"="+value, func(t *testing.T) {
 				setEnv(t, map[string]string{key: value})

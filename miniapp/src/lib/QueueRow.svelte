@@ -13,7 +13,7 @@
     <img src={item.posterUrl} alt="" loading="lazy" />
   {/if}
   <div class="info">
-    <div class="title">{item.title} <span class="muted">({item.year})</span></div>
+    <div class="title">{item.title} <span class="muted">{item.episode ?? `(${item.year})`}</span></div>
     <progress value={shown.current} aria-label="{item.title} progress"></progress>
     <div class="meta muted">
       <span>{item.state} · {percent}%</span>

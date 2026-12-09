@@ -3,7 +3,9 @@
 </script>
 
 <main>
-  <QueueSection title="Movies" source="radarr" />
+  <QueueSection title="Movies" source="movies" />
+  <QueueSection title="Shows" source="shows" />
+  <QueueSection title="Anime" source="anime" />
 </main>
 
 <style>
