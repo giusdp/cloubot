@@ -11,6 +11,8 @@ import (
 var validEnv = map[string]string{
 	"TELEGRAM_TOKEN": "test-token",
 	"MINIAPP_URL":    "https://t.me/test_bot/app",
+	"RADARR_URL":     "http://radarr:7878",
+	"RADARR_API_KEY": "radarr-key",
 	"HTTP_ADDR":      ":9000",
 	"LOG_LEVEL":      "debug",
 	"LOG_FORMAT":     "text",
@@ -27,6 +29,8 @@ func TestLoad(t *testing.T) {
 			want: Config{
 				TelegramToken: "test-token",
 				MiniAppURL:    "https://t.me/test_bot/app",
+				RadarrURL:     "http://radarr:7878",
+				RadarrAPIKey:  "radarr-key",
 				HTTPAddr:      ":9000",
 				LogLevel:      "debug",
 				LogFormat:     "text",
@@ -38,6 +42,8 @@ func TestLoad(t *testing.T) {
 			want: Config{
 				TelegramToken: "test-token",
 				MiniAppURL:    "https://t.me/test_bot/app",
+				RadarrURL:     "http://radarr:7878",
+				RadarrAPIKey:  "radarr-key",
 				HTTPAddr:      ":8080",
 				LogLevel:      "info",
 				LogFormat:     "json",
@@ -49,6 +55,8 @@ func TestLoad(t *testing.T) {
 			want: Config{
 				TelegramToken: "test-token",
 				MiniAppURL:    "https://t.me/test_bot/app",
+				RadarrURL:     "http://radarr:7878",
+				RadarrAPIKey:  "radarr-key",
 				HTTPAddr:      ":8080",
 				LogLevel:      "debug",
 				LogFormat:     "text",
@@ -93,6 +101,26 @@ func TestLoadErrors(t *testing.T) {
 			name:     "whitespace-only miniapp url",
 			override: map[string]string{"MINIAPP_URL": "   "},
 			wantErr:  ErrMissingMiniAppURL,
+		},
+		{
+			name:     "empty radarr url",
+			override: map[string]string{"RADARR_URL": ""},
+			wantErr:  ErrMissingRadarrURL,
+		},
+		{
+			name:     "whitespace-only radarr url",
+			override: map[string]string{"RADARR_URL": "   "},
+			wantErr:  ErrMissingRadarrURL,
+		},
+		{
+			name:     "empty radarr api key",
+			override: map[string]string{"RADARR_API_KEY": ""},
+			wantErr:  ErrMissingRadarrAPIKey,
+		},
+		{
+			name:     "whitespace-only radarr api key",
+			override: map[string]string{"RADARR_API_KEY": "   "},
+			wantErr:  ErrMissingRadarrAPIKey,
 		},
 	}
 
