@@ -36,7 +36,7 @@ func run() error {
 	logger := logging.ConfigureLogger(os.Stdout, cfg.LogLevel, cfg.LogFormat)
 	slog.SetDefault(logger)
 
-	b, err := bot.New(cfg.TelegramToken, logger)
+	b, err := bot.New(cfg.TelegramToken, cfg.MiniAppURL, logger)
 	if err != nil {
 		return fmt.Errorf("create bot: %w", err)
 	}

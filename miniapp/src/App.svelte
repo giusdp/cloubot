@@ -3,6 +3,6 @@
 </script>
 
 <main>
-  <h1>cloubot</h1>
+  <h1>Cloubot Dashboard</h1>
   <p>hi, {name}</p>
 </main>

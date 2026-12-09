@@ -13,12 +13,19 @@ type Bot struct {
 	logger *slog.Logger
 }
 
-func New(token string, logger *slog.Logger) (*Bot, error) {
-	tg, err := tgbot.New(token,
-		tgbot.WithDefaultHandler(EchoHandler(logger)),
+func New(token, miniAppURL string, logger *slog.Logger) (*Bot, error) {
+	return newBot(token, miniAppURL, logger)
+}
+
+func newBot(token, miniAppURL string, logger *slog.Logger, extra ...tgbot.Option) (*Bot, error) {
+	opts := append([]tgbot.Option{
+		tgbot.WithDefaultHandler(ignoreUpdate),
+		tgbot.WithMessageTextHandler("dashboard", tgbot.MatchTypeCommand, dashboardHandler(miniAppURL, logger)),
 		tgbot.WithMiddlewares(logging.RecoverMiddleware(logger), logging.LoggingMiddleware(logger)),
 		tgbot.WithErrorsHandler(func(err error) { logger.Error("bot error", "err", err) }),
-	)
+	}, extra...)
+
+	tg, err := tgbot.New(token, opts...)
 	if err != nil {
 		return nil, err
 	}
