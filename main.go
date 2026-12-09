@@ -2,8 +2,8 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
-	"log/slog"
 	"os"
 	"os/signal"
 
@@ -19,9 +19,12 @@ func main() {
 	logger := configureLogger()
 
 	opts := []bot.Option{
-		bot.WithDefaultHandler(EchoHandler(logger)),
+		bot.WithDefaultHandler(echoHandler(logger)),
+		bot.WithMiddlewares(recoverMiddleware(logger), loggingMiddleware(logger)),
+		bot.WithErrorsHandler(func(err error) { logger.Error("bot error", "err", err) }),
+		bot.WithDebugHandler(func(format string, args ...any) { logger.Debug(fmt.Sprintf(format, args...)) }),
+		// bot.WithDebug(),
 	}
-
 	b, err := bot.New(token(), opts...)
 	if err != nil {
 		panic(err)
@@ -37,10 +40,4 @@ func token() string {
 		log.Fatal("TELEGRAM_TOKEN not set")
 	}
 	return token
-}
-
-func configureLogger() *slog.Logger {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	logger.Info("Logger initialized: ", "mode", "structured")
-	return logger
 }

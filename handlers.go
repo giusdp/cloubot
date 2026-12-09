@@ -8,9 +8,9 @@ import (
 	"github.com/go-telegram/bot/models"
 )
 
-func EchoHandler(logger *slog.Logger) func(ctx context.Context, b *bot.Bot, update *models.Update) {
-	closure := func(ctx context.Context, b *bot.Bot, update *models.Update) {
-		if update.Message == nil {
+func echoHandler(logger *slog.Logger) bot.HandlerFunc {
+	return func(ctx context.Context, b *bot.Bot, update *models.Update) {
+		if update.Message == nil || update.Message.Text == "" {
 			return
 		}
 		chatID := update.Message.Chat.ID
@@ -22,5 +22,4 @@ func EchoHandler(logger *slog.Logger) func(ctx context.Context, b *bot.Bot, upda
 			logger.Error("send message failed", "chat_id", chatID, "err", err)
 		}
 	}
-	return closure
 }
