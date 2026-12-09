@@ -1,5 +1,16 @@
 [tools]
 go = "latest"
+cloudflared = "2026.12.0"
+bun = "1.4.5"
 
 [env]
 _.file = ".env"
+
+[tasks.miniapp]
+description = "Run the miniapp dev server (proxies /api to :8080)"
+dir = "miniapp"
+run = "bun run dev"
+
+[tasks.cloubot]
+description = "Build the miniapp and run the bot + web server"
+run = ["cd miniapp && bun run build", "go run ./cmd/cloubot"]

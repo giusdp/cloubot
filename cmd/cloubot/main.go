@@ -12,6 +12,7 @@ import (
 	"github.com/giusdp/cloubot/internal/config"
 	"github.com/giusdp/cloubot/internal/logging"
 	"github.com/giusdp/cloubot/internal/web"
+	"github.com/giusdp/cloubot/miniapp"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -40,7 +41,7 @@ func run() error {
 		return fmt.Errorf("create bot: %w", err)
 	}
 
-	srv := web.NewServer(cfg.HTTPAddr, logger)
+	srv := web.NewServer(cfg.HTTPAddr, miniapp.FS(), logger)
 
 	g, ctx := errgroup.WithContext(ctx)
 

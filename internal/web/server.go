@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -17,11 +18,11 @@ type Server struct {
 	logger *slog.Logger
 }
 
-func NewServer(addr string, logger *slog.Logger) *Server {
+func NewServer(addr string, static fs.FS, logger *slog.Logger) *Server {
 	return &Server{
 		srv: &http.Server{
 			Addr:              addr,
-			Handler:           newRouter(),
+			Handler:           newRouter(static),
 			ReadHeaderTimeout: 5 * time.Second,
 		},
 		logger: logger,

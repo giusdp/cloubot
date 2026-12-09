@@ -1,0 +1,11 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+  background: var(--tg-theme-bg-color, Canvas);
+  color: var(--tg-theme-text-color, CanvasText);
+}
+
+body {
+  margin: 0;
+  padding: 1rem;
+}

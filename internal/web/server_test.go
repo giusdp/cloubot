@@ -6,6 +6,7 @@ import (
 	"net"
 	"net/http"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
@@ -15,7 +16,7 @@ import (
 func TestServerShutsDownOnContextCancel(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
-	s := NewServer(ln.Addr().String(), slog.New(slog.DiscardHandler))
+	s := NewServer(ln.Addr().String(), fstest.MapFS{}, slog.New(slog.DiscardHandler))
 
 	ctx, cancel := context.WithCancel(t.Context())
 	errCh := make(chan error, 1)
@@ -40,7 +41,7 @@ func TestServerRunFailsWhenAddressInUse(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	t.Cleanup(func() { assert.NoError(t, ln.Close()) })
-	s := NewServer(ln.Addr().String(), slog.New(slog.DiscardHandler))
+	s := NewServer(ln.Addr().String(), fstest.MapFS{}, slog.New(slog.DiscardHandler))
 
 	err = s.Run(t.Context())
 
