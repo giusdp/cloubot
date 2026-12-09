@@ -44,16 +44,8 @@ func run() error {
 
 	g, ctx := errgroup.WithContext(ctx)
 
-	g.Go(func() error {
-		logger.Info("bot started")
-		b.Start(ctx)
-		logger.Info("bot stopped")
-		return nil
-	})
-
-	g.Go(func() error {
-		return srv.Run(ctx)
-	})
+	g.Go(func() error { return b.Run(ctx) })
+	g.Go(func() error { return srv.Run(ctx) })
 
 	return g.Wait()
 }
