@@ -1,64 +1,31 @@
 package config
 
 import (
-	"errors"
 	"os"
 	"strings"
+
+	"github.com/caarlos0/env/v11"
 )
 
 type Config struct {
-	TelegramToken string
-	MiniAppURL    string
-	RadarrURL     string
-	RadarrAPIKey  string
-	HTTPAddr      string
-	LogLevel      string
-	LogFormat     string
+	TelegramToken string `env:"TELEGRAM_TOKEN,required,notEmpty"`
+	MiniAppURL    string `env:"MINIAPP_URL,required,notEmpty"`
+	RadarrURL     string `env:"RADARR_URL,required,notEmpty"`
+	RadarrAPIKey  string `env:"RADARR_API_KEY,required,notEmpty"`
+	HTTPAddr      string `env:"HTTP_ADDR" envDefault:":8080"`
+	LogLevel      string `env:"LOG_LEVEL" envDefault:"info"`
+	LogFormat     string `env:"LOG_FORMAT" envDefault:"json"`
 }
-
-var (
-	ErrMissingToken        = errors.New("TELEGRAM_TOKEN not set")
-	ErrMissingMiniAppURL   = errors.New("MINIAPP_URL not set")
-	ErrMissingRadarrURL    = errors.New("RADARR_URL not set")
-	ErrMissingRadarrAPIKey = errors.New("RADARR_API_KEY not set")
-)
 
 func Load() (Config, error) {
-	cfg := Config{
-		TelegramToken: requiredEnv("TELEGRAM_TOKEN"),
-		MiniAppURL:    requiredEnv("MINIAPP_URL"),
-		RadarrURL:     requiredEnv("RADARR_URL"),
-		RadarrAPIKey:  requiredEnv("RADARR_API_KEY"),
-		HTTPAddr:      getEnv("HTTP_ADDR", ":8080"),
-		LogLevel:      getEnv("LOG_LEVEL", "info"),
-		LogFormat:     getEnv("LOG_FORMAT", "json"),
+	environ := env.ToMap(os.Environ())
+	for k, v := range environ {
+		environ[k] = strings.TrimSpace(v)
 	}
 
-	required := []struct {
-		value string
-		err   error
-	}{
-		{cfg.TelegramToken, ErrMissingToken},
-		{cfg.MiniAppURL, ErrMissingMiniAppURL},
-		{cfg.RadarrURL, ErrMissingRadarrURL},
-		{cfg.RadarrAPIKey, ErrMissingRadarrAPIKey},
+	cfg, err := env.ParseAsWithOptions[Config](env.Options{Environment: environ})
+	if err != nil {
+		return Config{}, err
 	}
-	for _, r := range required {
-		if r.value == "" {
-			return Config{}, r.err
-		}
-	}
-
 	return cfg, nil
-}
-
-func requiredEnv(key string) string {
-	return strings.TrimSpace(os.Getenv(key))
-}
-
-func getEnv(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
 }

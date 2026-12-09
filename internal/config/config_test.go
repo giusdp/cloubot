@@ -18,121 +18,66 @@ var validEnv = map[string]string{
 	"LOG_FORMAT":     "text",
 }
 
+var validConfig = Config{
+	TelegramToken: "test-token",
+	MiniAppURL:    "https://t.me/test_bot/app",
+	RadarrURL:     "http://radarr:7878",
+	RadarrAPIKey:  "radarr-key",
+	HTTPAddr:      ":9000",
+	LogLevel:      "debug",
+	LogFormat:     "text",
+}
+
 func TestLoad(t *testing.T) {
 	tests := []struct {
 		name     string
 		override map[string]string
-		want     Config
+		want     func(c *Config)
 	}{
 		{
 			name: "all variables set",
-			want: Config{
-				TelegramToken: "test-token",
-				MiniAppURL:    "https://t.me/test_bot/app",
-				RadarrURL:     "http://radarr:7878",
-				RadarrAPIKey:  "radarr-key",
-				HTTPAddr:      ":9000",
-				LogLevel:      "debug",
-				LogFormat:     "text",
-			},
+			want: func(c *Config) {},
 		},
 		{
-			name:     "empty optional variables use defaults",
+			name:     "defaults for optional variables",
 			override: map[string]string{"HTTP_ADDR": "", "LOG_LEVEL": "", "LOG_FORMAT": ""},
-			want: Config{
-				TelegramToken: "test-token",
-				MiniAppURL:    "https://t.me/test_bot/app",
-				RadarrURL:     "http://radarr:7878",
-				RadarrAPIKey:  "radarr-key",
-				HTTPAddr:      ":8080",
-				LogLevel:      "info",
-				LogFormat:     "json",
+			want: func(c *Config) {
+				c.HTTPAddr, c.LogLevel, c.LogFormat = ":8080", "info", "json"
 			},
 		},
 		{
-			name:     "one default does not affect the others",
-			override: map[string]string{"HTTP_ADDR": ""},
-			want: Config{
-				TelegramToken: "test-token",
-				MiniAppURL:    "https://t.me/test_bot/app",
-				RadarrURL:     "http://radarr:7878",
-				RadarrAPIKey:  "radarr-key",
-				HTTPAddr:      ":8080",
-				LogLevel:      "debug",
-				LogFormat:     "text",
-			},
+			name:     "values are trimmed",
+			override: map[string]string{"TELEGRAM_TOKEN": "  test-token\n"},
+			want:     func(c *Config) {},
 		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			setEnv(t, tt.override)
+			want := validConfig
+			tt.want(&want)
 
 			got, err := Load()
 
 			require.NoError(t, err)
-			assert.Equal(t, tt.want, got)
+			assert.Equal(t, want, got)
 		})
 	}
 }
 
-func TestLoadErrors(t *testing.T) {
-	tests := []struct {
-		name     string
-		override map[string]string
-		wantErr  error
-	}{
-		{
-			name:     "empty token",
-			override: map[string]string{"TELEGRAM_TOKEN": ""},
-			wantErr:  ErrMissingToken,
-		},
-		{
-			name:     "whitespace-only token",
-			override: map[string]string{"TELEGRAM_TOKEN": "   "},
-			wantErr:  ErrMissingToken,
-		},
-		{
-			name:     "empty miniapp url",
-			override: map[string]string{"MINIAPP_URL": ""},
-			wantErr:  ErrMissingMiniAppURL,
-		},
-		{
-			name:     "whitespace-only miniapp url",
-			override: map[string]string{"MINIAPP_URL": "   "},
-			wantErr:  ErrMissingMiniAppURL,
-		},
-		{
-			name:     "empty radarr url",
-			override: map[string]string{"RADARR_URL": ""},
-			wantErr:  ErrMissingRadarrURL,
-		},
-		{
-			name:     "whitespace-only radarr url",
-			override: map[string]string{"RADARR_URL": "   "},
-			wantErr:  ErrMissingRadarrURL,
-		},
-		{
-			name:     "empty radarr api key",
-			override: map[string]string{"RADARR_API_KEY": ""},
-			wantErr:  ErrMissingRadarrAPIKey,
-		},
-		{
-			name:     "whitespace-only radarr api key",
-			override: map[string]string{"RADARR_API_KEY": "   "},
-			wantErr:  ErrMissingRadarrAPIKey,
-		},
-	}
+func TestLoadRequired(t *testing.T) {
+	for _, key := range []string{"TELEGRAM_TOKEN", "MINIAPP_URL", "RADARR_URL", "RADARR_API_KEY"} {
+		for _, value := range []string{"", "   "} {
+			t.Run(key+"="+value, func(t *testing.T) {
+				setEnv(t, map[string]string{key: value})
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			setEnv(t, tt.override)
+				got, err := Load()
 
-			got, err := Load()
-
-			require.ErrorIs(t, err, tt.wantErr)
-			assert.Zero(t, got)
-		})
+				require.ErrorContains(t, err, key)
+				assert.Zero(t, got)
+			})
+		}
 	}
 }
 
