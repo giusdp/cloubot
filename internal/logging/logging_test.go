@@ -4,23 +4,28 @@ import (
 	"context"
 	"log/slog"
 	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
-func TestConfigure(t *testing.T) {
+func TestConfigureLogger(t *testing.T) {
+	json, text := &slog.JSONHandler{}, &slog.TextHandler{}
+
 	tests := []struct {
-		name       string
-		level      string
-		format     string
-		wantFormat logFormat
-		wantLevel  slog.Level
+		name        string
+		level       string
+		format      string
+		wantHandler slog.Handler
+		wantLevel   slog.Level
 	}{
-		{"defaults", "", "", logFormatJSON, slog.LevelInfo},
-		{"debug level", "debug", "", logFormatJSON, slog.LevelDebug},
-		{"warn level", "WARN", "", logFormatJSON, slog.LevelWarn},
-		{"text format", "", "text", logFormatText, slog.LevelInfo},
-		{"format is case-insensitive", "", "TEXT", logFormatText, slog.LevelInfo},
-		{"invalid level falls back to info", "verbose", "", logFormatJSON, slog.LevelInfo},
-		{"invalid format falls back to json", "", "xml", logFormatJSON, slog.LevelInfo},
+		{"defaults", "", "", json, slog.LevelInfo},
+		{"debug level", "debug", "", json, slog.LevelDebug},
+		{"level is case-insensitive", "WARN", "", json, slog.LevelWarn},
+		{"text format", "", "text", text, slog.LevelInfo},
+		{"format is case-insensitive", "", "TEXT", text, slog.LevelInfo},
+		{"invalid level falls back to info", "verbose", "", json, slog.LevelInfo},
+		{"invalid format falls back to json", "", "xml", json, slog.LevelInfo},
 	}
 
 	for _, tt := range tests {
@@ -30,12 +35,8 @@ func TestConfigure(t *testing.T) {
 
 			l := ConfigureLogger()
 
-			if got := handlerFormat(t, l); got != tt.wantFormat {
-				t.Errorf("format = %q, want %q", got, tt.wantFormat)
-			}
-			if got := minLevel(l); got != tt.wantLevel {
-				t.Errorf("level = %v, want %v", got, tt.wantLevel)
-			}
+			assert.IsType(t, tt.wantHandler, l.Handler())
+			assert.Equal(t, tt.wantLevel, minLevel(l))
 		})
 	}
 }
@@ -56,29 +57,18 @@ func TestParseLogFormat(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.in, func(t *testing.T) {
 			got, err := parseLogFormat(tt.in)
-			if (err != nil) != tt.wantErr {
-				t.Fatalf("parseLogFormat(%q) error = %v, wantErr %v", tt.in, err, tt.wantErr)
+
+			if tt.wantErr {
+				require.Error(t, err)
+			} else {
+				require.NoError(t, err)
 			}
-			if got != tt.want {
-				t.Errorf("parseLogFormat(%q) = %q, want %q", tt.in, got, tt.want)
-			}
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }
 
-func handlerFormat(t *testing.T, l *slog.Logger) logFormat {
-	t.Helper()
-	switch h := l.Handler().(type) {
-	case *slog.JSONHandler:
-		return logFormatJSON
-	case *slog.TextHandler:
-		return logFormatText
-	default:
-		t.Fatalf("unexpected handler type %T", h)
-		return ""
-	}
-}
-
+// minLevel returns the lowest standard level the logger has enabled.
 func minLevel(l *slog.Logger) slog.Level {
 	for _, lvl := range []slog.Level{slog.LevelDebug, slog.LevelInfo, slog.LevelWarn, slog.LevelError} {
 		if l.Enabled(context.Background(), lvl) {
