@@ -1,20 +1,20 @@
-package main
+package bot
 
 import (
 	"context"
 	"log/slog"
 
-	"github.com/go-telegram/bot"
+	tgbot "github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
 )
 
-func echoHandler(logger *slog.Logger) bot.HandlerFunc {
-	return func(ctx context.Context, b *bot.Bot, update *models.Update) {
+func EchoHandler(logger *slog.Logger) tgbot.HandlerFunc {
+	return func(ctx context.Context, b *tgbot.Bot, update *models.Update) {
 		if update.Message == nil || update.Message.Text == "" {
 			return
 		}
 		chatID := update.Message.Chat.ID
-		params := &bot.SendMessageParams{
+		params := &tgbot.SendMessageParams{
 			ChatID: chatID,
 			Text:   update.Message.Text,
 		}

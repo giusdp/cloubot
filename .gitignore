@@ -1,4 +1,4 @@
-cloubot
+/cloubot
 *.exe
 *.exe~
 *.dll

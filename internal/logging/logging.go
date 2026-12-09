@@ -5,20 +5,12 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"os"
 	"runtime/debug"
 	"strings"
 	"time"
 
 	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
-)
-
-const (
-	logLevelEnvKey   = "LOG_LEVEL"
-	logLevelDefault  = "info"
-	logFormatEnvKey  = "LOG_FORMAT"
-	logFormatDefault = "json"
 )
 
 type logFormat string
@@ -37,23 +29,20 @@ func parseLogFormat(s string) (logFormat, error) {
 	}
 }
 
-func ConfigureLogger(w io.Writer) *slog.Logger {
-	rawLevel := getEnv(logLevelEnvKey, logLevelDefault)
-	rawFormat := getEnv(logFormatEnvKey, logFormatDefault)
-
+func ConfigureLogger(w io.Writer, rawLevel, rawFormat string) *slog.Logger {
 	// Parse both first; warnings are logged once the logger exists.
 	var warnings []string
 
 	var level slog.Level
 	if err := level.UnmarshalText([]byte(rawLevel)); err != nil {
 		level = slog.LevelInfo
-		warnings = append(warnings, fmt.Sprintf("invalid %s %q, using info", logLevelEnvKey, rawLevel))
+		warnings = append(warnings, fmt.Sprintf("invalid log level %q, using info", rawLevel))
 	}
 
 	format, err := parseLogFormat(rawFormat)
 	if err != nil {
 		format = logFormatJSON
-		warnings = append(warnings, fmt.Sprintf("invalid %s %q, using json", logFormatEnvKey, rawFormat))
+		warnings = append(warnings, fmt.Sprintf("invalid log format %q, using json", rawFormat))
 	}
 
 	opts := &slog.HandlerOptions{Level: level}
@@ -111,11 +100,4 @@ func RecoverMiddleware(logger *slog.Logger) bot.Middleware {
 			next(ctx, b, update)
 		}
 	}
-}
-
-func getEnv(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
 }

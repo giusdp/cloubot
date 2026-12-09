@@ -22,21 +22,18 @@ func TestConfigureLogger(t *testing.T) {
 		wantHandler slog.Handler
 		wantLevel   slog.Level
 	}{
-		{"defaults", "", "", jsonH, slog.LevelInfo},
-		{"debug level", "debug", "", jsonH, slog.LevelDebug},
-		{"level is case-insensitive", "WARN", "", jsonH, slog.LevelWarn},
-		{"text format", "", "text", textH, slog.LevelInfo},
-		{"format is case-insensitive", "", "TEXT", textH, slog.LevelInfo},
-		{"invalid level falls back to info", "verbose", "", jsonH, slog.LevelInfo},
-		{"invalid format falls back to json", "", "xml", jsonH, slog.LevelInfo},
+		{"info json", "info", "json", jsonH, slog.LevelInfo},
+		{"debug level", "debug", "json", jsonH, slog.LevelDebug},
+		{"level is case-insensitive", "WARN", "json", jsonH, slog.LevelWarn},
+		{"text format", "info", "text", textH, slog.LevelInfo},
+		{"format is case-insensitive", "info", "TEXT", textH, slog.LevelInfo},
+		{"invalid level falls back to info", "verbose", "json", jsonH, slog.LevelInfo},
+		{"invalid format falls back to json", "info", "xml", jsonH, slog.LevelInfo},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv(logLevelEnvKey, tt.level)
-			t.Setenv(logFormatEnvKey, tt.format)
-
-			l := ConfigureLogger(io.Discard)
+			l := ConfigureLogger(io.Discard, tt.level, tt.format)
 
 			assert.IsType(t, tt.wantHandler, l.Handler())
 			assert.Equal(t, tt.wantLevel, minLevel(l))
@@ -52,21 +49,19 @@ func TestConfigureLoggerWarnings(t *testing.T) {
 		wantWarns []string
 	}{
 		{"valid values", "debug", "json", nil},
-		{"invalid level", "verbose", "", []string{`invalid LOG_LEVEL "verbose", using info`}},
-		{"invalid format", "", "xml", []string{`invalid LOG_FORMAT "xml", using json`}},
+		{"invalid level", "verbose", "json", []string{`invalid log level "verbose", using info`}},
+		{"invalid format", "info", "xml", []string{`invalid log format "xml", using json`}},
 		{"both invalid", "verbose", "xml", []string{
-			`invalid LOG_LEVEL "verbose", using info`,
-			`invalid LOG_FORMAT "xml", using json`,
+			`invalid log level "verbose", using info`,
+			`invalid log format "xml", using json`,
 		}},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv(logLevelEnvKey, tt.level)
-			t.Setenv(logFormatEnvKey, tt.format)
 			var buf bytes.Buffer
 
-			ConfigureLogger(&buf)
+			ConfigureLogger(&buf, tt.level, tt.format)
 
 			assert.Equal(t, tt.wantWarns, warnMessages(t, &buf))
 		})
