@@ -8,7 +8,6 @@ import (
 	"os/signal"
 
 	"github.com/go-telegram/bot"
-	"github.com/go-telegram/bot/models"
 )
 
 // Send any text message to the bot after the bot has been started
@@ -20,7 +19,7 @@ func main() {
 	logger := configureLogger()
 
 	opts := []bot.Option{
-		bot.WithDefaultHandler(handler),
+		bot.WithDefaultHandler(EchoHandler(logger)),
 	}
 
 	b, err := bot.New(token(), opts...)
@@ -30,13 +29,6 @@ func main() {
 
 	logger.Info("Cloubot started")
 	b.Start(ctx)
-}
-
-func handler(ctx context.Context, b *bot.Bot, update *models.Update) {
-	b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID: update.Message.Chat.ID,
-		Text:   update.Message.Text,
-	})
 }
 
 func token() string {
