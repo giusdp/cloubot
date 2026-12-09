@@ -1,0 +1,65 @@
+{
+  "page": 1,
+  "pageSize": 1000,
+  "sortKey": "timeleft",
+  "sortDirection": "descending",
+  "totalRecords": 2,
+  "records": [
+    {
+      "movieId": 1,
+      "movie": {
+        "title": "Stuck Movie",
+        "originalTitle": "Stuck Movie Original",
+        "year": 1999,
+        "images": [
+          {"coverType": "poster", "remoteUrl": "https://images.example.com/stuck-poster.jpg"},
+          {"coverType": "fanart", "remoteUrl": "https://images.example.com/stuck-fanart.jpg"}
+        ],
+        "id": 1
+      },
+      "quality": {"quality": {"id": 2, "name": "DVD", "source": "dvd", "resolution": 0, "modifier": "none"}},
+      "size": 0,
+      "title": "Stuck.Movie.1999.DVDRip",
+      "added": "2026-01-01T10:00:00Z",
+      "status": "queued",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "errorMessage": "qBittorrent is downloading metadata",
+      "downloadId": "0000000000000000000000000000000000000001",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "indexer": "Indexer (Prowlarr)",
+      "sizeleft": 0,
+      "id": 101
+    },
+    {
+      "movieId": 2,
+      "movie": {
+        "title": "Downloading Movie",
+        "originalTitle": "Downloading Movie Original",
+        "year": 2005,
+        "images": [
+          {"coverType": "fanart", "remoteUrl": "https://images.example.com/downloading-fanart.jpg"},
+          {"coverType": "poster", "remoteUrl": "https://images.example.com/downloading-poster.jpg"}
+        ],
+        "id": 2
+      },
+      "quality": {"quality": {"id": 2, "name": "DVD", "source": "dvd", "resolution": 0, "modifier": "none"}},
+      "size": 4000000000,
+      "title": "Downloading.Movie.2005.DVDRip",
+      "added": "2026-01-01T10:05:00Z",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "0000000000000000000000000000000000000002",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "indexer": "Indexer (Prowlarr)",
+      "sizeleft": 1000000000,
+      "timeleft": "00:12:34",
+      "id": 102
+    }
+  ]
+}
