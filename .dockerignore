@@ -1,0 +1,11 @@
+.git
+.jj
+.github
+.claude
+.env
+*.local
+cloubot
+miniapp/node_modules
+miniapp/dist
+Dockerfile
+.dockerignore
