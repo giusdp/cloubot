@@ -3,6 +3,7 @@ package logging
 import (
 	"context"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"runtime/debug"
@@ -36,7 +37,7 @@ func parseLogFormat(s string) (logFormat, error) {
 	}
 }
 
-func ConfigureLogger() *slog.Logger {
+func ConfigureLogger(w io.Writer) *slog.Logger {
 	rawLevel := getEnv(logLevelEnvKey, logLevelDefault)
 	rawFormat := getEnv(logFormatEnvKey, logFormatDefault)
 
@@ -60,9 +61,9 @@ func ConfigureLogger() *slog.Logger {
 	var handler slog.Handler
 	switch format {
 	case logFormatText:
-		handler = slog.NewTextHandler(os.Stdout, opts)
+		handler = slog.NewTextHandler(w, opts)
 	default:
-		handler = slog.NewJSONHandler(os.Stdout, opts)
+		handler = slog.NewJSONHandler(w, opts)
 	}
 
 	logger := slog.New(handler)
