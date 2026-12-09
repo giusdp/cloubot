@@ -3,23 +3,27 @@
   "pageSize": 1000,
   "sortKey": "timeleft",
   "sortDirection": "descending",
-  "totalRecords": 3,
+  "totalRecords": 6,
   "records": [
     {
       "seriesId": 1,
-      "episodeId": 11,
       "seasonNumber": 1,
       "series": {
         "title": "Fake Drama",
         "year": 2020,
         "seriesType": "standard",
         "images": [
-          {"coverType": "banner", "remoteUrl": "https://images.example.com/fake-drama-banner.jpg"},
-          {"coverType": "poster", "remoteUrl": "https://images.example.com/fake-drama-poster.jpg"}
+          {
+            "coverType": "banner",
+            "remoteUrl": "https://images.example.com/fake-drama-banner.jpg"
+          },
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://images.example.com/fake-drama-poster.jpg"
+          }
         ],
         "id": 1
       },
-      "episode": {"seasonNumber": 1, "episodeNumber": 2, "title": "The Second One", "id": 11},
       "size": 2000000000,
       "title": "Fake.Drama.S01E02.1080p",
       "status": "downloading",
@@ -35,18 +39,19 @@
     },
     {
       "seriesId": 2,
-      "episodeId": 22,
       "seasonNumber": 2,
       "series": {
         "title": "Fake Anime",
         "year": 2018,
         "seriesType": "anime",
         "images": [
-          {"coverType": "poster", "remoteUrl": "https://image.tmdb.org/t/p/original/fake-anime-poster.jpg"}
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://image.tmdb.org/t/p/original/fake-anime-poster.jpg"
+          }
         ],
         "id": 2
       },
-      "episode": {"seasonNumber": 2, "episodeNumber": 5, "title": "Episode Five", "id": 22},
       "size": 1000000000,
       "title": "[Group] Fake Anime - 17 [1080p]",
       "status": "downloading",
@@ -62,7 +67,6 @@
     },
     {
       "seriesId": 3,
-      "episodeId": 33,
       "seasonNumber": 2026,
       "series": {
         "title": "Fake Late Show",
@@ -71,7 +75,6 @@
         "images": [],
         "id": 3
       },
-      "episode": {"seasonNumber": 2026, "episodeNumber": 12, "title": "Guest Night", "id": 33},
       "size": 0,
       "title": "Fake.Late.Show.2026.01.12",
       "status": "queued",
@@ -84,6 +87,90 @@
       "downloadClient": "SABnzbd",
       "sizeleft": 0,
       "id": 203
+    },
+    {
+      "seriesId": 4,
+      "seasonNumber": 1,
+      "series": {
+        "title": "Fake Pack Show",
+        "year": 2023,
+        "seriesType": "standard",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://artworks.thetvdb.com/banners/v4/series/1/posters/fake-pack.jpg"
+          }
+        ],
+        "id": 4
+      },
+      "size": 9000000000,
+      "title": "Fake.Pack.Show.S01.1080p",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "0000000000000000000000000000000000000044",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "sizeleft": 6000000000,
+      "timeleft": "00:10:00",
+      "id": 205
+    },
+    {
+      "seriesId": 4,
+      "seasonNumber": 1,
+      "series": {
+        "title": "Fake Pack Show",
+        "year": 2023,
+        "seriesType": "standard",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://artworks.thetvdb.com/banners/v4/series/1/posters/fake-pack.jpg"
+          }
+        ],
+        "id": 4
+      },
+      "size": 9000000000,
+      "title": "Fake.Pack.Show.S01.1080p",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "0000000000000000000000000000000000000044",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "sizeleft": 6000000000,
+      "timeleft": "00:10:00",
+      "id": 204
+    },
+    {
+      "seriesId": 4,
+      "seasonNumber": 1,
+      "series": {
+        "title": "Fake Pack Show",
+        "year": 2023,
+        "seriesType": "standard",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://artworks.thetvdb.com/banners/v4/series/1/posters/fake-pack.jpg"
+          }
+        ],
+        "id": 4
+      },
+      "size": 9000000000,
+      "title": "Fake.Pack.Show.S01.1080p",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "0000000000000000000000000000000000000044",
+      "protocol": "torrent",
+      "downloadClient": "qBittorrent",
+      "sizeleft": 6000000000,
+      "timeleft": "00:10:00",
+      "id": 206
     }
   ]
 }

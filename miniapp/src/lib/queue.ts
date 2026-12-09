@@ -2,7 +2,7 @@ export interface QueueItem {
   id: number
   title: string
   year: number
-  episode?: string
+  season?: string
   status: string
   state: string
   message?: string

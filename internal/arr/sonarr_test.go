@@ -17,7 +17,7 @@ func TestSonarrQueues(t *testing.T) {
 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		assert.Equal(t, "true", r.URL.Query().Get("includeSeries"))
-		assert.Equal(t, "true", r.URL.Query().Get("includeEpisode"))
+		assert.False(t, r.URL.Query().Has("includeEpisode"))
 		_, err := w.Write(fixture)
 		assert.NoError(t, err)
 	}))
@@ -36,7 +36,7 @@ func TestSonarrQueues(t *testing.T) {
 				ID:        201,
 				Title:     "Fake Drama",
 				Year:      2020,
-				Episode:   "S01E02",
+				Season:    "S01",
 				Status:    "downloading",
 				State:     "downloading",
 				Size:      2000000000,
@@ -49,10 +49,23 @@ func TestSonarrQueues(t *testing.T) {
 				ID:      203,
 				Title:   "Fake Late Show",
 				Year:    2015,
-				Episode: "S2026E12",
+				Season:  "S2026",
 				Status:  "queued",
 				State:   "importPending",
 				Message: "No files found are eligible for import",
+			},
+			{
+				ID:        204,
+				Title:     "Fake Pack Show",
+				Year:      2023,
+				Season:    "S01",
+				Status:    "downloading",
+				State:     "downloading",
+				Size:      9000000000,
+				SizeLeft:  6000000000,
+				Progress:  1.0 / 3,
+				TimeLeft:  10 * time.Minute,
+				PosterURL: "https://artworks.thetvdb.com/banners/v4/series/1/posters/fake-pack_t.jpg",
 			},
 		}},
 		{"anime", sonarr.Anime(), []QueueItem{
@@ -60,7 +73,7 @@ func TestSonarrQueues(t *testing.T) {
 				ID:        202,
 				Title:     "Fake Anime",
 				Year:      2018,
-				Episode:   "S02E05",
+				Season:    "S02",
 				Status:    "downloading",
 				State:     "downloading",
 				Size:      1000000000,
@@ -79,4 +92,9 @@ func TestSonarrQueues(t *testing.T) {
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func TestSeasonRange(t *testing.T) {
+	assert.Equal(t, "S01", seasonRange(1, 1))
+	assert.Equal(t, "S01–S03", seasonRange(1, 3))
 }

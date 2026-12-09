@@ -2,6 +2,7 @@ package arr
 
 import (
 	"fmt"
+	"path"
 	"strings"
 	"time"
 )
@@ -10,7 +11,7 @@ type QueueItem struct {
 	ID        int           `json:"id"`
 	Title     string        `json:"title"`
 	Year      int           `json:"year"`
-	Episode   string        `json:"episode,omitempty"`
+	Season    string        `json:"season,omitempty"`
 	Status    string        `json:"status"`
 	State     string        `json:"state"`
 	Message   string        `json:"message,omitempty"`
@@ -59,18 +60,26 @@ type image struct {
 	RemoteURL string `json:"remoteUrl"`
 }
 
-const tmdbOriginal = "https://image.tmdb.org/t/p/original/"
+const (
+	tmdbOriginal = "https://image.tmdb.org/t/p/original/"
+	tvdbV4       = "https://artworks.thetvdb.com/banners/v4/"
+)
 
-// Full-size TMDB posters are megabytes; the dashboard only needs a thumbnail.
+// Full-size posters are hundreds of KB to megabytes; the dashboard only needs a thumbnail.
 func posterURL(images []image) string {
 	for _, img := range images {
 		if img.CoverType != "poster" {
 			continue
 		}
-		if path, ok := strings.CutPrefix(img.RemoteURL, tmdbOriginal); ok {
-			return "https://image.tmdb.org/t/p/w154/" + path
+		u := img.RemoteURL
+		if rest, ok := strings.CutPrefix(u, tmdbOriginal); ok {
+			return "https://image.tmdb.org/t/p/w154/" + rest
 		}
-		return img.RemoteURL
+		if strings.HasPrefix(u, tvdbV4) {
+			ext := path.Ext(u)
+			return strings.TrimSuffix(u, ext) + "_t" + ext
+		}
+		return u
 	}
 	return ""
 }
