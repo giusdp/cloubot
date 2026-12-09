@@ -10,6 +10,7 @@ import (
 
 var validEnv = map[string]string{
 	"TELEGRAM_TOKEN": "test-token",
+	"MINIAPP_URL":    "https://t.me/test_bot/app",
 	"HTTP_ADDR":      ":9000",
 	"LOG_LEVEL":      "debug",
 	"LOG_FORMAT":     "text",
@@ -25,6 +26,7 @@ func TestLoad(t *testing.T) {
 			name: "all variables set",
 			want: Config{
 				TelegramToken: "test-token",
+				MiniAppURL:    "https://t.me/test_bot/app",
 				HTTPAddr:      ":9000",
 				LogLevel:      "debug",
 				LogFormat:     "text",
@@ -35,6 +37,7 @@ func TestLoad(t *testing.T) {
 			override: map[string]string{"HTTP_ADDR": "", "LOG_LEVEL": "", "LOG_FORMAT": ""},
 			want: Config{
 				TelegramToken: "test-token",
+				MiniAppURL:    "https://t.me/test_bot/app",
 				HTTPAddr:      ":8080",
 				LogLevel:      "info",
 				LogFormat:     "json",
@@ -45,6 +48,7 @@ func TestLoad(t *testing.T) {
 			override: map[string]string{"HTTP_ADDR": ""},
 			want: Config{
 				TelegramToken: "test-token",
+				MiniAppURL:    "https://t.me/test_bot/app",
 				HTTPAddr:      ":8080",
 				LogLevel:      "debug",
 				LogFormat:     "text",
@@ -79,6 +83,16 @@ func TestLoadErrors(t *testing.T) {
 			name:     "whitespace-only token",
 			override: map[string]string{"TELEGRAM_TOKEN": "   "},
 			wantErr:  ErrMissingToken,
+		},
+		{
+			name:     "empty miniapp url",
+			override: map[string]string{"MINIAPP_URL": ""},
+			wantErr:  ErrMissingMiniAppURL,
+		},
+		{
+			name:     "whitespace-only miniapp url",
+			override: map[string]string{"MINIAPP_URL": "   "},
+			wantErr:  ErrMissingMiniAppURL,
 		},
 	}
 
