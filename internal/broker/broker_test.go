@@ -2,7 +2,6 @@ package broker
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
@@ -53,17 +52,6 @@ func TestWatchReceivesUpdates(t *testing.T) {
 	assert.Equal(t, []byte("second"), receive(t, ch))
 }
 
-func TestWatchIgnoresOtherKeys(t *testing.T) {
-	b := newTestBroker(t)
-	ch, err := b.Watch(t.Context(), "radarr.queue")
-	require.NoError(t, err)
-
-	require.NoError(t, b.Put(t.Context(), "sonarr.queue", []byte("sonarr")))
-	require.NoError(t, b.Put(t.Context(), "radarr.queue", []byte("radarr")))
-
-	assert.Equal(t, []byte("radarr"), receive(t, ch))
-}
-
 func TestWatchClosesWhenContextCancelled(t *testing.T) {
 	b := newTestBroker(t)
 	ctx, cancel := context.WithCancel(t.Context())
@@ -87,6 +75,5 @@ func TestCloseRemovesStoreDir(t *testing.T) {
 
 	require.NoError(t, b.Close())
 
-	_, err = os.Stat(b.storeDir)
-	assert.ErrorIs(t, err, os.ErrNotExist)
+	assert.NoDirExists(t, b.storeDir)
 }

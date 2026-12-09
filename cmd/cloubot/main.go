@@ -8,9 +8,12 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/giusdp/cloubot/internal/arr"
 	"github.com/giusdp/cloubot/internal/bot"
+	"github.com/giusdp/cloubot/internal/broker"
 	"github.com/giusdp/cloubot/internal/config"
 	"github.com/giusdp/cloubot/internal/logging"
+	"github.com/giusdp/cloubot/internal/poller"
 	"github.com/giusdp/cloubot/internal/web"
 	"github.com/giusdp/cloubot/miniapp"
 	"golang.org/x/sync/errgroup"
@@ -41,12 +44,29 @@ func run() error {
 		return fmt.Errorf("create bot: %w", err)
 	}
 
+	brk, err := broker.New(ctx)
+	if err != nil {
+		return fmt.Errorf("start broker: %w", err)
+	}
+	defer func() {
+		if err := brk.Close(); err != nil {
+			logger.Error("close broker", "err", err)
+		}
+	}()
+
+	radarr, err := arr.NewRadarr(cfg.RadarrURL, cfg.RadarrAPIKey)
+	if err != nil {
+		return fmt.Errorf("create radarr client: %w", err)
+	}
+	radarrPoller := poller.New(radarr, brk, broker.RadarrQueueKey, cfg.PollInterval, logger)
+
 	srv := web.NewServer(cfg.HTTPAddr, miniapp.FS(), logger)
 
 	g, ctx := errgroup.WithContext(ctx)
 
 	g.Go(func() error { return b.Run(ctx) })
 	g.Go(func() error { return srv.Run(ctx) })
+	g.Go(func() error { return radarrPoller.Run(ctx) })
 
 	return g.Wait()
 }

@@ -3,18 +3,20 @@ package config
 import (
 	"os"
 	"strings"
+	"time"
 
 	"github.com/caarlos0/env/v11"
 )
 
 type Config struct {
-	TelegramToken string `env:"TELEGRAM_TOKEN,required,notEmpty"`
-	MiniAppURL    string `env:"MINIAPP_URL,required,notEmpty"`
-	RadarrURL     string `env:"RADARR_URL,required,notEmpty"`
-	RadarrAPIKey  string `env:"RADARR_API_KEY,required,notEmpty"`
-	HTTPAddr      string `env:"HTTP_ADDR" envDefault:":8080"`
-	LogLevel      string `env:"LOG_LEVEL" envDefault:"info"`
-	LogFormat     string `env:"LOG_FORMAT" envDefault:"json"`
+	TelegramToken string        `env:"TELEGRAM_TOKEN,notEmpty"`
+	MiniAppURL    string        `env:"MINIAPP_URL,notEmpty"`
+	RadarrURL     string        `env:"RADARR_URL,notEmpty"`
+	RadarrAPIKey  string        `env:"RADARR_API_KEY,notEmpty"`
+	HTTPAddr      string        `env:"HTTP_ADDR" envDefault:":8080"`
+	LogLevel      string        `env:"LOG_LEVEL" envDefault:"info"`
+	LogFormat     string        `env:"LOG_FORMAT" envDefault:"json"`
+	PollInterval  time.Duration `env:"POLL_INTERVAL" envDefault:"5s"`
 }
 
 func Load() (Config, error) {

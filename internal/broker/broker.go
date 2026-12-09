@@ -12,7 +12,11 @@ import (
 	"github.com/nats-io/nats.go/jetstream"
 )
 
-const bucket = "cloubot"
+const (
+	bucket = "cloubot"
+
+	RadarrQueueKey = "radarr.queue"
+)
 
 type Broker struct {
 	ns       *server.Server
@@ -80,7 +84,7 @@ func (b *Broker) Put(ctx context.Context, key string, value []byte) error {
 }
 
 func (b *Broker) Watch(ctx context.Context, key string) (<-chan []byte, error) {
-	w, err := b.kv.Watch(ctx, key)
+	w, err := b.kv.Watch(ctx, key, jetstream.IgnoreDeletes())
 	if err != nil {
 		return nil, fmt.Errorf("watch %q: %w", key, err)
 	}
@@ -98,7 +102,7 @@ func (b *Broker) Watch(ctx context.Context, key string) (<-chan []byte, error) {
 					return
 				}
 				// A nil entry marks the end of the initial snapshot.
-				if entry == nil || entry.Operation() != jetstream.KeyValuePut {
+				if entry == nil {
 					continue
 				}
 				select {

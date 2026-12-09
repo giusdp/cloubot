@@ -25,7 +25,10 @@ func TestRadarrQueue(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	got, err := NewRadarr(srv.URL, "radarr-key").Queue(t.Context())
+	radarr, err := NewRadarr(srv.URL, "radarr-key")
+	require.NoError(t, err)
+
+	got, err := radarr.Queue(t.Context())
 
 	require.NoError(t, err)
 	assert.Equal(t, []QueueItem{
@@ -61,7 +64,10 @@ func TestRadarrQueueTrailingSlashInURL(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	got, err := NewRadarr(srv.URL+"/", "radarr-key").Queue(t.Context())
+	radarr, err := NewRadarr(srv.URL+"/", "radarr-key")
+	require.NoError(t, err)
+
+	got, err := radarr.Queue(t.Context())
 
 	require.NoError(t, err)
 	assert.Empty(t, got)
@@ -73,7 +79,10 @@ func TestRadarrQueueHTTPError(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	got, err := NewRadarr(srv.URL, "wrong-key").Queue(t.Context())
+	radarr, err := NewRadarr(srv.URL, "wrong-key")
+	require.NoError(t, err)
+
+	got, err := radarr.Queue(t.Context())
 
 	require.ErrorContains(t, err, "401")
 	assert.Nil(t, got)
@@ -97,4 +106,10 @@ func TestParseTimeLeft(t *testing.T) {
 			assert.Equal(t, tt.want, parseTimeLeft(tt.in))
 		})
 	}
+}
+
+func TestNewRadarrRejectsInvalidURL(t *testing.T) {
+	_, err := NewRadarr("http://[::1", "radarr-key")
+
+	require.Error(t, err)
 }

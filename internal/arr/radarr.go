@@ -4,23 +4,31 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"time"
 )
 
 type Radarr struct {
-	baseURL string
-	apiKey  string
-	client  *http.Client
+	queueURL string
+	apiKey   string
+	client   *http.Client
 }
 
-func NewRadarr(baseURL, apiKey string) *Radarr {
-	return &Radarr{
-		baseURL: baseURL,
-		apiKey:  apiKey,
-		client:  &http.Client{Timeout: 10 * time.Second},
+func NewRadarr(baseURL, apiKey string) (*Radarr, error) {
+	u, err := url.Parse(baseURL)
+	if err != nil {
+		return nil, fmt.Errorf("radarr url: %w", err)
 	}
+	u = u.JoinPath("api/v3/queue")
+	u.RawQuery = url.Values{"includeMovie": {"true"}, "pageSize": {"1000"}}.Encode()
+
+	return &Radarr{
+		queueURL: u.String(),
+		apiKey:   apiKey,
+		client:   &http.Client{Timeout: 10 * time.Second},
+	}, nil
 }
 
 type radarrQueuePage struct {
@@ -46,12 +54,7 @@ type radarrQueueRecord struct {
 }
 
 func (r *Radarr) Queue(ctx context.Context) ([]QueueItem, error) {
-	endpoint, err := url.JoinPath(r.baseURL, "api/v3/queue")
-	if err != nil {
-		return nil, fmt.Errorf("radarr queue url: %w", err)
-	}
-
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"?includeMovie=true&pageSize=1000", nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, r.queueURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("radarr queue request: %w", err)
 	}
@@ -61,7 +64,11 @@ func (r *Radarr) Queue(ctx context.Context) ([]QueueItem, error) {
 	if err != nil {
 		return nil, fmt.Errorf("radarr queue: %w", err)
 	}
-	defer func() { _ = resp.Body.Close() }()
+	defer func() {
+		// Reading to EOF lets the transport reuse the connection for the next poll.
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
+		_ = resp.Body.Close()
+	}()
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("radarr queue: unexpected status %s", resp.Status)

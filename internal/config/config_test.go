@@ -3,6 +3,7 @@ package config
 import (
 	"maps"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -16,6 +17,7 @@ var validEnv = map[string]string{
 	"HTTP_ADDR":      ":9000",
 	"LOG_LEVEL":      "debug",
 	"LOG_FORMAT":     "text",
+	"POLL_INTERVAL":  "10s",
 }
 
 var validConfig = Config{
@@ -26,6 +28,7 @@ var validConfig = Config{
 	HTTPAddr:      ":9000",
 	LogLevel:      "debug",
 	LogFormat:     "text",
+	PollInterval:  10 * time.Second,
 }
 
 func TestLoad(t *testing.T) {
@@ -40,9 +43,10 @@ func TestLoad(t *testing.T) {
 		},
 		{
 			name:     "defaults for optional variables",
-			override: map[string]string{"HTTP_ADDR": "", "LOG_LEVEL": "", "LOG_FORMAT": ""},
+			override: map[string]string{"HTTP_ADDR": "", "LOG_LEVEL": "", "LOG_FORMAT": "", "POLL_INTERVAL": ""},
 			want: func(c *Config) {
 				c.HTTPAddr, c.LogLevel, c.LogFormat = ":8080", "info", "json"
+				c.PollInterval = 5 * time.Second
 			},
 		},
 		{
