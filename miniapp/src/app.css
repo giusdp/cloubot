@@ -9,3 +9,12 @@ body {
   margin: 0;
   padding: 1rem;
 }
+
+h1 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.muted {
+  color: var(--tg-theme-hint-color, color-mix(in srgb, currentColor 60%, transparent));
+}

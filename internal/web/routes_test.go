@@ -1,6 +1,7 @@
 package web
 
 import (
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -27,6 +28,8 @@ func TestRouter(t *testing.T) {
 		{"serves index at root", http.MethodGet, "/", http.StatusOK, "<h1>cloubot</h1>"},
 		{"serves assets", http.MethodGet, "/assets/app.js", http.StatusOK, "console.log('hi')"},
 		{"unknown path", http.MethodGet, "/nope", http.StatusNotFound, ""},
+		{"queue stream for a source", http.MethodGet, "/api/queue/radarr/stream", http.StatusOK, "retry: 5000\n\ndata: []\n\n"},
+		{"queue stream for an unknown source", http.MethodGet, "/api/queue/sonarr/stream", http.StatusNotFound, ""},
 	}
 
 	for _, tt := range tests {
@@ -34,7 +37,8 @@ func TestRouter(t *testing.T) {
 			rec := httptest.NewRecorder()
 			req := httptest.NewRequest(tt.method, tt.path, nil)
 
-			newRouter(static).ServeHTTP(rec, req)
+			watcher := &fakeWatcher{values: [][]byte{[]byte("[]")}}
+			newRouter(static, watcher, map[string]string{"radarr": testKey}, slog.New(slog.DiscardHandler)).ServeHTTP(rec, req)
 
 			assert.Equal(t, tt.wantStatus, rec.Code)
 			if tt.wantBody != "" {

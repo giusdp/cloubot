@@ -51,7 +51,7 @@ func TestRadarrQueue(t *testing.T) {
 			SizeLeft:  1000000000,
 			Progress:  0.75,
 			TimeLeft:  12*time.Minute + 34*time.Second,
-			PosterURL: "https://images.example.com/downloading-poster.jpg",
+			PosterURL: "https://image.tmdb.org/t/p/w154/fake-downloading-poster.jpg",
 		},
 	}, got)
 }

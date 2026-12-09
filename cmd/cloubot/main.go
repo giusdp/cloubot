@@ -60,7 +60,8 @@ func run() error {
 	}
 	radarrPoller := poller.New(radarr, brk, broker.RadarrQueueKey, cfg.PollInterval, logger)
 
-	srv := web.NewServer(cfg.HTTPAddr, miniapp.FS(), logger)
+	streams := map[string]string{"radarr": broker.RadarrQueueKey}
+	srv := web.NewServer(cfg.HTTPAddr, miniapp.FS(), brk, streams, logger)
 
 	g, ctx := errgroup.WithContext(ctx)
 

@@ -13,27 +13,44 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func newTestServer(addr string, watcher QueueWatcher) *Server {
+	return NewServer(addr, fstest.MapFS{}, watcher, map[string]string{"test": testKey}, slog.New(slog.DiscardHandler))
+}
+
 func TestServerShutsDownOnContextCancel(t *testing.T) {
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	require.NoError(t, err)
-	s := NewServer(ln.Addr().String(), fstest.MapFS{}, slog.New(slog.DiscardHandler))
+	tests := []struct {
+		name    string
+		path    string
+		watcher *fakeWatcher
+	}{
+		{"idle connection", "/healthz", &fakeWatcher{}},
+		{"open stream", "/api/queue/test/stream", &fakeWatcher{stayOpen: true}},
+	}
 
-	ctx, cancel := context.WithCancel(t.Context())
-	errCh := make(chan error, 1)
-	go func() { errCh <- s.serve(ctx, ln) }()
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			ln, err := net.Listen("tcp", "127.0.0.1:0")
+			require.NoError(t, err)
+			s := newTestServer(ln.Addr().String(), tt.watcher)
 
-	resp, err := http.Get("http://" + ln.Addr().String() + "/healthz")
-	require.NoError(t, err)
-	require.NoError(t, resp.Body.Close())
-	assert.Equal(t, http.StatusOK, resp.StatusCode)
+			ctx, cancel := context.WithCancel(t.Context())
+			errCh := make(chan error, 1)
+			go func() { errCh <- s.serve(ctx, ln) }()
 
-	cancel()
+			resp, err := http.Get("http://" + ln.Addr().String() + tt.path)
+			require.NoError(t, err)
+			t.Cleanup(func() { assert.NoError(t, resp.Body.Close()) })
+			require.Equal(t, http.StatusOK, resp.StatusCode)
 
-	select {
-	case err := <-errCh:
-		assert.NoError(t, err)
-	case <-time.After(time.Second):
-		t.Fatal("server did not shut down")
+			cancel()
+
+			select {
+			case err := <-errCh:
+				assert.NoError(t, err)
+			case <-time.After(2 * time.Second):
+				t.Fatal("server did not shut down")
+			}
+		})
 	}
 }
 
@@ -41,9 +58,8 @@ func TestServerRunFailsWhenAddressInUse(t *testing.T) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 	t.Cleanup(func() { assert.NoError(t, ln.Close()) })
-	s := NewServer(ln.Addr().String(), fstest.MapFS{}, slog.New(slog.DiscardHandler))
 
-	err = s.Run(t.Context())
+	err = newTestServer(ln.Addr().String(), &fakeWatcher{}).Run(t.Context())
 
 	require.Error(t, err)
 }

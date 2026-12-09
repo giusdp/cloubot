@@ -41,7 +41,7 @@
         "year": 2005,
         "images": [
           {"coverType": "fanart", "remoteUrl": "https://images.example.com/downloading-fanart.jpg"},
-          {"coverType": "poster", "remoteUrl": "https://images.example.com/downloading-poster.jpg"}
+          {"coverType": "poster", "remoteUrl": "https://image.tmdb.org/t/p/original/fake-downloading-poster.jpg"}
         ],
         "id": 2
       },

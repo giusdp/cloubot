@@ -92,7 +92,7 @@ func (rec radarrQueueRecord) toQueueItem() QueueItem {
 	var poster string
 	for _, img := range rec.Movie.Images {
 		if img.CoverType == "poster" {
-			poster = img.RemoteURL
+			poster = posterThumb(img.RemoteURL)
 			break
 		}
 	}

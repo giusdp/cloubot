@@ -2,6 +2,7 @@ package arr
 
 import (
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -17,6 +18,16 @@ type QueueItem struct {
 	Progress  float64       `json:"progress"`
 	TimeLeft  time.Duration `json:"timeLeft"`
 	PosterURL string        `json:"posterUrl,omitempty"`
+}
+
+const tmdbOriginal = "https://image.tmdb.org/t/p/original/"
+
+// posterThumb swaps a full-size TMDB poster for a small one; the dashboard shows it at thumbnail size.
+func posterThumb(url string) string {
+	if path, ok := strings.CutPrefix(url, tmdbOriginal); ok {
+		return "https://image.tmdb.org/t/p/w154/" + path
+	}
+	return url
 }
 
 func progress(size, sizeLeft int64) float64 {

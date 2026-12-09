@@ -18,11 +18,11 @@ type Server struct {
 	logger *slog.Logger
 }
 
-func NewServer(addr string, static fs.FS, logger *slog.Logger) *Server {
+func NewServer(addr string, static fs.FS, watcher QueueWatcher, streams map[string]string, logger *slog.Logger) *Server {
 	return &Server{
 		srv: &http.Server{
 			Addr:              addr,
-			Handler:           newRouter(static),
+			Handler:           newRouter(static, watcher, streams, logger),
 			ReadHeaderTimeout: 5 * time.Second,
 		},
 		logger: logger,
@@ -38,6 +38,10 @@ func (s *Server) Run(ctx context.Context) error {
 }
 
 func (s *Server) serve(ctx context.Context, ln net.Listener) error {
+	// Streams never go idle, so Shutdown alone would wait for its timeout; tying request
+	// contexts to ctx ends them as soon as shutdown starts.
+	s.srv.BaseContext = func(net.Listener) context.Context { return ctx }
+
 	errCh := make(chan error, 1)
 	go func() {
 		s.logger.Info("http server listening", "addr", ln.Addr().String())
