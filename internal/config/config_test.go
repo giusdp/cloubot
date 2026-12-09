@@ -95,3 +95,16 @@ func setEnv(t *testing.T, override map[string]string) {
 		t.Setenv(k, v)
 	}
 }
+
+func TestLoadRejectsNonPositivePollInterval(t *testing.T) {
+	for _, value := range []string{"0s", "-5s"} {
+		t.Run(value, func(t *testing.T) {
+			setEnv(t, map[string]string{"POLL_INTERVAL": value})
+
+			got, err := Load()
+
+			require.ErrorContains(t, err, "POLL_INTERVAL")
+			assert.Zero(t, got)
+		})
+	}
+}
