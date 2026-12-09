@@ -1,6 +1,11 @@
 :root {
+  --hint: var(--tg-theme-hint-color, color-mix(in srgb, currentColor 60%, transparent));
+  --separator: var(--tg-theme-section-separator-color, color-mix(in srgb, currentColor 15%, transparent));
+  --destructive: var(--tg-theme-destructive-text-color, #e53935);
+
   font-family: system-ui, sans-serif;
   color-scheme: light dark;
+  accent-color: var(--tg-theme-button-color);
   background: var(--tg-theme-bg-color, Canvas);
   color: var(--tg-theme-text-color, CanvasText);
 }
@@ -10,11 +15,6 @@ body {
   padding: 1rem;
 }
 
-h1 {
-  font-size: 1.25rem;
-  margin: 0 0 0.5rem;
-}
-
 .muted {
-  color: var(--tg-theme-hint-color, color-mix(in srgb, currentColor 60%, transparent));
+  color: var(--hint);
 }
