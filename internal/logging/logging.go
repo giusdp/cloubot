@@ -1,4 +1,4 @@
-package main
+package logging
 
 import (
 	"context"
@@ -36,7 +36,7 @@ func parseLogFormat(s string) (logFormat, error) {
 	}
 }
 
-func configureLogger() *slog.Logger {
+func ConfigureLogger() *slog.Logger {
 	rawLevel := getEnv(logLevelEnvKey, logLevelDefault)
 	rawFormat := getEnv(logFormatEnvKey, logFormatDefault)
 
@@ -75,8 +75,7 @@ func configureLogger() *slog.Logger {
 	return logger
 }
 
-// loggingMiddleware logs one line per update, after its handler has run.
-func loggingMiddleware(logger *slog.Logger) bot.Middleware {
+func LoggingMiddleware(logger *slog.Logger) bot.Middleware {
 	return func(next bot.HandlerFunc) bot.HandlerFunc {
 		return func(ctx context.Context, b *bot.Bot, update *models.Update) {
 			start := time.Now()
@@ -95,9 +94,7 @@ func loggingMiddleware(logger *slog.Logger) bot.Middleware {
 	}
 }
 
-// recoverMiddleware stops a panicking handler from crashing the bot.
-// Register it first so it is the outermost middleware.
-func recoverMiddleware(logger *slog.Logger) bot.Middleware {
+func RecoverMiddleware(logger *slog.Logger) bot.Middleware {
 	return func(next bot.HandlerFunc) bot.HandlerFunc {
 		return func(ctx context.Context, b *bot.Bot, update *models.Update) {
 			defer func() {
@@ -115,7 +112,6 @@ func recoverMiddleware(logger *slog.Logger) bot.Middleware {
 	}
 }
 
-// getEnv returns the env var, or fallback if it is unset or empty.
 func getEnv(key, fallback string) string {
 	if v := os.Getenv(key); v != "" {
 		return v
