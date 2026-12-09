@@ -5,12 +5,11 @@
   let { title, source }: { title: string; source: string } = $props()
 
   let items = $state.raw<QueueItem[] | null>(null)
-  let connected = $state(false)
+  let readyState = $state<number>(EventSource.CONNECTING)
 
   $effect(() => {
     const stream = new EventSource(`/api/queue/${source}/stream`)
-    stream.onopen = () => (connected = true)
-    stream.onerror = () => (connected = false)
+    stream.onopen = stream.onerror = () => (readyState = stream.readyState)
     stream.onmessage = (event) => (items = JSON.parse(event.data))
     return () => stream.close()
   })
@@ -19,7 +18,9 @@
 <section>
   <h2>{title}</h2>
 
-  {#if !items || !connected}
+  {#if readyState === EventSource.CLOSED}
+    <p class="muted">Disconnected. Reopen the dashboard.</p>
+  {:else if !items || readyState !== EventSource.OPEN}
     <p class="muted">{items ? 'Reconnecting…' : 'Connecting…'}</p>
   {/if}
   {#if items?.length}

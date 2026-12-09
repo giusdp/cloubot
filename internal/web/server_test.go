@@ -5,8 +5,8 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"strings"
 	"testing"
-	"testing/fstest"
 	"time"
 
 	"github.com/stretchr/testify/assert"
@@ -14,7 +14,10 @@ import (
 )
 
 func newTestServer(addr string, watcher QueueWatcher) *Server {
-	return NewServer(addr, fstest.MapFS{}, watcher, []string{"test"}, slog.New(slog.DiscardHandler))
+	opts := testOptions()
+	opts.Addr = addr
+	opts.Watcher = watcher
+	return NewServer(opts, slog.New(slog.DiscardHandler))
 }
 
 func TestServerShutsDownOnContextCancel(t *testing.T) {
@@ -24,7 +27,7 @@ func TestServerShutsDownOnContextCancel(t *testing.T) {
 		watcher *fakeWatcher
 	}{
 		{"idle connection", "/healthz", &fakeWatcher{}},
-		{"open stream", "/api/queue/test/stream", &fakeWatcher{stayOpen: true}},
+		{"open stream", "/api/queue/movies/stream", &fakeWatcher{stayOpen: true}},
 	}
 
 	for _, tt := range tests {
@@ -37,7 +40,16 @@ func TestServerShutsDownOnContextCancel(t *testing.T) {
 			errCh := make(chan error, 1)
 			go func() { errCh <- s.serve(ctx, ln) }()
 
-			resp, err := http.Get("http://" + ln.Addr().String() + tt.path)
+			base := "http://" + ln.Addr().String()
+			login, err := http.Post(base+"/api/session", "text/plain", strings.NewReader(signInitData(testBotToken, memberID, time.Now())))
+			require.NoError(t, err)
+			require.NoError(t, login.Body.Close())
+			require.Len(t, login.Cookies(), 1)
+
+			req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, base+tt.path, nil)
+			require.NoError(t, err)
+			req.AddCookie(login.Cookies()[0])
+			resp, err := http.DefaultClient.Do(req)
 			require.NoError(t, err)
 			t.Cleanup(func() { assert.NoError(t, resp.Body.Close()) })
 			require.Equal(t, http.StatusOK, resp.StatusCode)

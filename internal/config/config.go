@@ -12,6 +12,7 @@ import (
 type Config struct {
 	TelegramToken string        `env:"TELEGRAM_TOKEN,notEmpty"`
 	MiniAppURL    string        `env:"MINIAPP_URL,notEmpty"`
+	GroupChatID   int64         `env:"GROUP_CHAT_ID,notEmpty"`
 	RadarrURL     string        `env:"RADARR_URL,notEmpty"`
 	RadarrAPIKey  string        `env:"RADARR_API_KEY,notEmpty"`
 	SonarrURL     string        `env:"SONARR_URL,notEmpty"`

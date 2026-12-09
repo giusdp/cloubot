@@ -11,7 +11,8 @@ import (
 )
 
 func TestRouter(t *testing.T) {
-	static := fstest.MapFS{
+	opts := testOptions()
+	opts.Static = fstest.MapFS{
 		"index.html":    {Data: []byte("<h1>cloubot</h1>")},
 		"assets/app.js": {Data: []byte("console.log('hi')")},
 	}
@@ -28,8 +29,7 @@ func TestRouter(t *testing.T) {
 		{"serves index at root", http.MethodGet, "/", http.StatusOK, "<h1>cloubot</h1>"},
 		{"serves assets", http.MethodGet, "/assets/app.js", http.StatusOK, "console.log('hi')"},
 		{"unknown path", http.MethodGet, "/nope", http.StatusNotFound, ""},
-		{"queue stream for a source", http.MethodGet, "/api/queue/movies/stream", http.StatusOK, "retry: 5000\n\ndata: []\n\n"},
-		{"queue stream for an unknown source", http.MethodGet, "/api/queue/unknown/stream", http.StatusNotFound, ""},
+		{"api routes need a session", http.MethodGet, "/api/queue/unknown/stream", http.StatusUnauthorized, ""},
 	}
 
 	for _, tt := range tests {
@@ -37,8 +37,7 @@ func TestRouter(t *testing.T) {
 			rec := httptest.NewRecorder()
 			req := httptest.NewRequest(tt.method, tt.path, nil)
 
-			watcher := &fakeWatcher{values: [][]byte{[]byte("[]")}}
-			newRouter(static, watcher, []string{"movies"}, slog.New(slog.DiscardHandler)).ServeHTTP(rec, req)
+			newRouter(opts, slog.New(slog.DiscardHandler)).ServeHTTP(rec, req)
 
 			assert.Equal(t, tt.wantStatus, rec.Code)
 			if tt.wantBody != "" {
@@ -50,10 +49,14 @@ func TestRouter(t *testing.T) {
 
 func TestRouterStreamWatchesFeedName(t *testing.T) {
 	watcher := &fakeWatcher{}
+	opts := testOptions()
+	opts.Watcher = watcher
+	h := newRouter(opts, slog.New(slog.DiscardHandler))
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/api/queue/movies/stream", nil)
+	req.AddCookie(sessionFor(t, h, memberID))
 
-	newRouter(fstest.MapFS{}, watcher, []string{"movies"}, slog.New(slog.DiscardHandler)).ServeHTTP(rec, req)
+	h.ServeHTTP(rec, req)
 
 	assert.Equal(t, "movies", watcher.key)
 }

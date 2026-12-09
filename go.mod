@@ -3,6 +3,7 @@ module github.com/giusdp/cloubot
 go 1.27.4
 
 require (
+	github.com/alexedwards/scs/v2 v2.9.0
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/go-telegram/bot v1.31.1
 	github.com/nats-io/nats-server/v2 v2.15.3

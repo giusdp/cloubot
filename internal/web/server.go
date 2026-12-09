@@ -18,11 +18,20 @@ type Server struct {
 	logger *slog.Logger
 }
 
-func NewServer(addr string, static fs.FS, watcher QueueWatcher, feeds []string, logger *slog.Logger) *Server {
+type Options struct {
+	Addr     string
+	Static   fs.FS
+	Watcher  QueueWatcher
+	Feeds    []string
+	BotToken string
+	Members  MemberChecker
+}
+
+func NewServer(opts Options, logger *slog.Logger) *Server {
 	return &Server{
 		srv: &http.Server{
-			Addr:              addr,
-			Handler:           newRouter(static, watcher, feeds, logger),
+			Addr:              opts.Addr,
+			Handler:           newRouter(opts, logger),
 			ReadHeaderTimeout: 5 * time.Second,
 		},
 		logger: logger,

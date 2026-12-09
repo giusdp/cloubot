@@ -32,8 +32,9 @@ type apiCall struct {
 }
 
 type fakeTelegram struct {
-	mu    sync.Mutex
-	calls []apiCall
+	mu      sync.Mutex
+	calls   []apiCall
+	members map[string]string
 }
 
 func newFakeTelegram(t *testing.T) (*fakeTelegram, *httptest.Server) {
@@ -52,6 +53,11 @@ func newFakeTelegram(t *testing.T) (*fakeTelegram, *httptest.Server) {
 				testMessageID, r.FormValue("chat_id"))
 		case "pinChatMessage":
 			body = `{"ok":true,"result":true}`
+		case "getChatMember":
+			f.mu.Lock()
+			member := f.members[r.FormValue("user_id")]
+			f.mu.Unlock()
+			body = `{"ok":true,"result":` + member + `}`
 		default:
 			t.Errorf("unexpected Telegram API call %q", method)
 			body = `{"ok":false,"error_code":404,"description":"Not Found"}`

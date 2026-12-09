@@ -78,7 +78,14 @@ func run() error {
 		g.Go(func() error { return p.Run(ctx) })
 	}
 
-	srv := web.NewServer(cfg.HTTPAddr, miniapp.FS(), brk, names, logger)
+	srv := web.NewServer(web.Options{
+		Addr:     cfg.HTTPAddr,
+		Static:   miniapp.FS(),
+		Watcher:  brk,
+		Feeds:    names,
+		BotToken: cfg.TelegramToken,
+		Members:  b.Members(cfg.GroupChatID),
+	}, logger)
 	g.Go(func() error { return b.Run(ctx) })
 	g.Go(func() error { return srv.Run(ctx) })
 
