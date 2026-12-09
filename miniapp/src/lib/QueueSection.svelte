@@ -2,14 +2,22 @@
   import QueueRow from './QueueRow.svelte'
   import type { QueueItem } from './queue'
 
-  let { title, source }: { title: string; source: string } = $props()
+  let { title, source, onclosed }: { title: string; source: string; onclosed: (opened: boolean) => void } = $props()
 
   let items = $state.raw<QueueItem[] | null>(null)
   let readyState = $state<number>(EventSource.CONNECTING)
 
   $effect(() => {
     const stream = new EventSource(`/api/queue/${source}/stream`)
-    stream.onopen = stream.onerror = () => (readyState = stream.readyState)
+    let opened = false
+    stream.onopen = () => {
+      opened = true
+      readyState = stream.readyState
+    }
+    stream.onerror = () => {
+      readyState = stream.readyState
+      if (readyState === EventSource.CLOSED) onclosed(opened)
+    }
     stream.onmessage = (event) => (items = JSON.parse(event.data))
     return () => stream.close()
   })
@@ -18,9 +26,7 @@
 <section>
   <h2>{title}</h2>
 
-  {#if readyState === EventSource.CLOSED}
-    <p class="muted">Disconnected. Reopen the dashboard.</p>
-  {:else if !items || readyState !== EventSource.OPEN}
+  {#if !items || readyState !== EventSource.OPEN}
     <p class="muted">{items ? 'Reconnecting…' : 'Connecting…'}</p>
   {/if}
   {#if items?.length}

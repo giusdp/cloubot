@@ -59,3 +59,26 @@ func TestIsMemberCachesAnswers(t *testing.T) {
 	require.Len(t, calls, 1)
 	assert.Equal(t, fmt.Sprint(testChatID), calls[0].form.Get("chat_id"))
 }
+
+func TestIsMemberFallsBackToLastAnswerWhenTelegramFails(t *testing.T) {
+	members, fake := newTestMembers(t, nil)
+	members.cache[3] = membership{member: true}
+	fake.down = true
+
+	for range 3 {
+		got, err := members.IsMember(t.Context(), 3)
+		require.NoError(t, err)
+		assert.True(t, got)
+	}
+
+	assert.Len(t, fake.recorded(), 1)
+}
+
+func TestIsMemberFailsWithoutAnEarlierAnswer(t *testing.T) {
+	members, fake := newTestMembers(t, nil)
+	fake.down = true
+
+	_, err := members.IsMember(t.Context(), 3)
+
+	require.Error(t, err)
+}

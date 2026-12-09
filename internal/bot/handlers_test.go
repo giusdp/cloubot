@@ -35,6 +35,7 @@ type fakeTelegram struct {
 	mu      sync.Mutex
 	calls   []apiCall
 	members map[string]string
+	down    bool
 }
 
 func newFakeTelegram(t *testing.T) (*fakeTelegram, *httptest.Server) {
@@ -55,9 +56,13 @@ func newFakeTelegram(t *testing.T) (*fakeTelegram, *httptest.Server) {
 			body = `{"ok":true,"result":true}`
 		case "getChatMember":
 			f.mu.Lock()
-			member := f.members[r.FormValue("user_id")]
+			member, down := f.members[r.FormValue("user_id")], f.down
 			f.mu.Unlock()
-			body = `{"ok":true,"result":` + member + `}`
+			if down {
+				body = `{"ok":false,"error_code":502,"description":"Bad Gateway"}`
+			} else {
+				body = `{"ok":true,"result":` + member + `}`
+			}
 		default:
 			t.Errorf("unexpected Telegram API call %q", method)
 			body = `{"ok":false,"error_code":404,"description":"Not Found"}`
