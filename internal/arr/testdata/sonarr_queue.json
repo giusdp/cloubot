@@ -3,7 +3,7 @@
   "pageSize": 1000,
   "sortKey": "timeleft",
   "sortDirection": "descending",
-  "totalRecords": 6,
+  "totalRecords": 9,
   "records": [
     {
       "seriesId": 1,
@@ -180,6 +180,115 @@
       "sizeleft": 6000000000,
       "timeleft": "00:10:00",
       "id": 206
+    },
+    {
+      "seriesId": 5,
+      "seasonNumber": 3,
+      "series": {
+        "title": "Fake Episode Show",
+        "year": 2019,
+        "seriesType": "standard",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://images.example.com/fake-episode-show-poster.jpg"
+          }
+        ],
+        "id": 5
+      },
+      "episode": {
+        "seasonNumber": 3,
+        "episodeNumber": 3,
+        "title": "Fake Episode 3",
+        "id": 503
+      },
+      "size": 1000000000,
+      "title": "Fake.Episode.Show.S03E03.1080p",
+      "status": "queued",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "fake-episode-download-3",
+      "protocol": "usenet",
+      "downloadClient": "SABnzbd",
+      "sizeleft": 1000000000,
+      "id": 209,
+      "timeleft": "00:08:00"
+    },
+    {
+      "seriesId": 5,
+      "seasonNumber": 3,
+      "series": {
+        "title": "Fake Episode Show",
+        "year": 2019,
+        "seriesType": "standard",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://images.example.com/fake-episode-show-poster.jpg"
+          }
+        ],
+        "id": 5
+      },
+      "episode": {
+        "seasonNumber": 3,
+        "episodeNumber": 2,
+        "title": "Fake Episode 2",
+        "id": 502
+      },
+      "size": 1000000000,
+      "title": "Fake.Episode.Show.S03E02.1080p",
+      "status": "downloading",
+      "trackedDownloadStatus": "ok",
+      "trackedDownloadState": "downloading",
+      "statusMessages": [],
+      "downloadId": "fake-episode-download-2",
+      "protocol": "usenet",
+      "downloadClient": "SABnzbd",
+      "sizeleft": 500000000,
+      "id": 208,
+      "timeleft": "00:04:00"
+    },
+    {
+      "seriesId": 5,
+      "seasonNumber": 3,
+      "series": {
+        "title": "Fake Episode Show",
+        "year": 2019,
+        "seriesType": "standard",
+        "images": [
+          {
+            "coverType": "poster",
+            "remoteUrl": "https://images.example.com/fake-episode-show-poster.jpg"
+          }
+        ],
+        "id": 5
+      },
+      "episode": {
+        "seasonNumber": 3,
+        "episodeNumber": 1,
+        "title": "Fake Episode 1",
+        "id": 501
+      },
+      "size": 1000000000,
+      "title": "Fake.Episode.Show.S03E01.1080p",
+      "status": "completed",
+      "trackedDownloadStatus": "warning",
+      "trackedDownloadState": "importBlocked",
+      "statusMessages": [
+        {
+          "title": "Fake.Episode.Show.S03E01.1080p",
+          "messages": [
+            "Not an upgrade for existing episode file(s)"
+          ]
+        }
+      ],
+      "downloadId": "fake-episode-download-1",
+      "protocol": "usenet",
+      "downloadClient": "SABnzbd",
+      "sizeleft": 0,
+      "id": 207,
+      "timeleft": "00:00:00"
     }
   ]
 }

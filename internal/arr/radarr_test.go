@@ -30,7 +30,7 @@ func TestRadarrQueue(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, map[string][]QueueItem{"movies": {
 		{
-			ID:        101,
+			ID:        "101",
 			Title:     "Stuck Movie",
 			Year:      1999,
 			Status:    "queued",
@@ -39,7 +39,7 @@ func TestRadarrQueue(t *testing.T) {
 			PosterURL: "https://images.example.com/stuck-poster.jpg",
 		},
 		{
-			ID:          102,
+			ID:          "102",
 			Title:       "Downloading Movie",
 			Year:        2005,
 			Status:      "downloading",

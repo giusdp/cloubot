@@ -3,23 +3,26 @@ package arr
 import (
 	"fmt"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 )
 
 type QueueItem struct {
-	ID          int     `json:"id"`
-	Title       string  `json:"title"`
-	Year        int     `json:"year"`
-	Season      string  `json:"season,omitempty"`
-	Status      string  `json:"status"`
-	State       string  `json:"state"`
-	Message     string  `json:"message,omitempty"`
-	Size        int64   `json:"size"`
-	SizeLeft    int64   `json:"sizeLeft"`
-	Progress    float64 `json:"progress"`
-	SecondsLeft int64   `json:"secondsLeft"`
-	PosterURL   string  `json:"posterUrl,omitempty"`
+	ID          string      `json:"id"`
+	Title       string      `json:"title"`
+	Year        int         `json:"year"`
+	Season      string      `json:"season,omitempty"`
+	Status      string      `json:"status"`
+	State       string      `json:"state"`
+	Message     string      `json:"message,omitempty"`
+	Size        int64       `json:"size"`
+	SizeLeft    int64       `json:"sizeLeft"`
+	Progress    float64     `json:"progress"`
+	SecondsLeft int64       `json:"secondsLeft"`
+	PosterURL   string      `json:"posterUrl,omitempty"`
+	Episodes    int         `json:"episodes,omitempty"`
+	Downloads   []QueueItem `json:"downloads,omitempty"`
 }
 
 type queueRecord struct {
@@ -40,7 +43,7 @@ type statusMessage struct {
 func (r queueRecord) item(m media) QueueItem {
 	size, sizeLeft := int64(r.Size), int64(r.SizeLeft)
 	return QueueItem{
-		ID:          r.ID,
+		ID:          strconv.Itoa(r.ID),
 		Title:       m.Title,
 		Year:        m.Year,
 		PosterURL:   posterURL(m.Images),

@@ -4,7 +4,7 @@ export interface Feed {
 }
 
 export interface QueueItem {
-  id: number
+  id: string
   title: string
   year: number
   season?: string
@@ -16,6 +16,8 @@ export interface QueueItem {
   progress: number
   secondsLeft: number
   posterUrl?: string
+  episodes?: number
+  downloads?: QueueItem[]
 }
 
 const stateLabels: Record<string, string> = {

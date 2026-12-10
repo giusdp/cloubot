@@ -1,11 +1,10 @@
 <script lang="ts">
-  import { Tween } from 'svelte/motion'
-  import { formatBytes, formatDuration, formatState, type QueueItem } from './queue'
+  import QueueProgress from './QueueProgress.svelte'
+  import type { QueueItem } from './queue'
 
   let { item }: { item: QueueItem } = $props()
 
-  const sized = $derived(item.size > 0)
-  const shown = Tween.of(() => item.progress, { duration: 500 })
+  let open = $state(false)
 </script>
 
 <li>
@@ -14,20 +13,19 @@
   {/if}
   <div class="info">
     <div class="title"><span class="name">{item.title}</span> <span class="muted">{item.season ?? `(${item.year})`}</span></div>
-    {#if sized}
-      <progress value={shown.current} aria-label="{item.title} progress"></progress>
-    {/if}
-    <div class="meta muted">
-      <span>{formatState(item.state)}{#if sized} · {Math.round(item.progress * 100)}%{/if}</span>
-      {#if sized}
-        <span>{formatBytes(item.size - item.sizeLeft)} / {formatBytes(item.size)}</span>
-      {/if}
-      {#if item.secondsLeft > 0}
-        <span>{formatDuration(item.secondsLeft)} left</span>
-      {/if}
-    </div>
-    {#if item.message}
-      <div class="message">{item.message}</div>
+    <QueueProgress {item} />
+    {#if item.downloads}
+      <details bind:open>
+        <summary class="muted">{item.episodes} episodes</summary>
+        {#if open}
+          {#each item.downloads as download (download.id)}
+            <div class="info download">
+              <span class="episode">{download.season}</span>
+              <QueueProgress item={download} />
+            </div>
+          {/each}
+        {/if}
+      </details>
     {/if}
   </div>
 </li>
@@ -67,20 +65,17 @@
     text-overflow: ellipsis;
   }
 
-  progress {
-    width: 100%;
-    height: 0.4rem;
+  summary {
+    font-size: 0.8rem;
+    cursor: pointer;
   }
 
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    font-size: 0.8rem;
+  .download {
+    padding-top: 0.6rem;
   }
 
-  .message {
-    font-size: 0.8rem;
-    color: var(--destructive);
+  .episode {
+    font-size: 0.85rem;
+    font-weight: 600;
   }
 </style>

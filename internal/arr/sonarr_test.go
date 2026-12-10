@@ -19,7 +19,7 @@ func TestSonarrQueues(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests.Add(1)
 		assert.Equal(t, "true", r.URL.Query().Get("includeSeries"))
-		assert.False(t, r.URL.Query().Has("includeEpisode"))
+		assert.Equal(t, "true", r.URL.Query().Get("includeEpisode"))
 		_, err := w.Write(fixture)
 		assert.NoError(t, err)
 	}))
@@ -35,7 +35,7 @@ func TestSonarrQueues(t *testing.T) {
 	assert.Equal(t, map[string][]QueueItem{
 		"shows": {
 			{
-				ID:          201,
+				ID:          "series-1-S01",
 				Title:       "Fake Drama",
 				Year:        2020,
 				Season:      "S01",
@@ -48,7 +48,7 @@ func TestSonarrQueues(t *testing.T) {
 				PosterURL:   "https://images.example.com/fake-drama-poster.jpg",
 			},
 			{
-				ID:      203,
+				ID:      "series-3-S2026",
 				Title:   "Fake Late Show",
 				Year:    2015,
 				Season:  "S2026",
@@ -57,7 +57,7 @@ func TestSonarrQueues(t *testing.T) {
 				Message: "No files found are eligible for import in Fake.Late.Show.S2026E01.iso; Sample",
 			},
 			{
-				ID:          204,
+				ID:          "series-4-S01",
 				Title:       "Fake Pack Show",
 				Year:        2023,
 				Season:      "S01",
@@ -69,10 +69,64 @@ func TestSonarrQueues(t *testing.T) {
 				SecondsLeft: 10 * 60,
 				PosterURL:   "https://artworks.thetvdb.com/banners/v4/series/1/posters/fake-pack_t.jpg",
 			},
+			{
+				ID:          "series-5-S03",
+				Title:       "Fake Episode Show",
+				Year:        2019,
+				Season:      "S03",
+				Status:      "queued",
+				State:       "downloading",
+				Message:     "S03E01: Not an upgrade for existing episode file(s)",
+				Size:        3000000000,
+				SizeLeft:    1500000000,
+				Progress:    0.5,
+				SecondsLeft: 8 * 60,
+				PosterURL:   "https://images.example.com/fake-episode-show-poster.jpg",
+				Episodes:    3,
+				Downloads: []QueueItem{
+					{
+						ID:        "fake-episode-download-1",
+						Title:     "Fake Episode Show",
+						Year:      2019,
+						Season:    "S03E01",
+						Status:    "completed",
+						State:     "importBlocked",
+						Message:   "Not an upgrade for existing episode file(s)",
+						Size:      1000000000,
+						Progress:  1,
+						PosterURL: "https://images.example.com/fake-episode-show-poster.jpg",
+					},
+					{
+						ID:          "fake-episode-download-2",
+						Title:       "Fake Episode Show",
+						Year:        2019,
+						Season:      "S03E02",
+						Status:      "downloading",
+						State:       "downloading",
+						Size:        1000000000,
+						SizeLeft:    500000000,
+						Progress:    0.5,
+						SecondsLeft: 4 * 60,
+						PosterURL:   "https://images.example.com/fake-episode-show-poster.jpg",
+					},
+					{
+						ID:          "fake-episode-download-3",
+						Title:       "Fake Episode Show",
+						Year:        2019,
+						Season:      "S03E03",
+						Status:      "queued",
+						State:       "downloading",
+						Size:        1000000000,
+						SizeLeft:    1000000000,
+						SecondsLeft: 8 * 60,
+						PosterURL:   "https://images.example.com/fake-episode-show-poster.jpg",
+					},
+				},
+			},
 		},
 		"anime": {
 			{
-				ID:          202,
+				ID:          "series-2-S02",
 				Title:       "Fake Anime",
 				Year:        2018,
 				Season:      "S02",

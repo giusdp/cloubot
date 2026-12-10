@@ -105,8 +105,8 @@ func assertPublished(t *testing.T, pub *fakePublisher, wantKey string, want []ar
 }
 
 var (
-	queueA = []arr.QueueItem{{ID: 1, Title: "Movie A", Progress: 0.1}}
-	queueB = []arr.QueueItem{{ID: 1, Title: "Movie A", Progress: 0.2}}
+	queueA = []arr.QueueItem{{ID: "1", Title: "Movie A", Progress: 0.1}}
+	queueB = []arr.QueueItem{{ID: "1", Title: "Movie A", Progress: 0.2}}
 )
 
 func TestPublishesImmediatelyOnStart(t *testing.T) {
