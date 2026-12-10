@@ -25,10 +25,10 @@ func TestRadarrQueue(t *testing.T) {
 	radarr, err := newRadarr(srv.URL, "radarr-key")
 	require.NoError(t, err)
 
-	got, err := radarr.Queue(t.Context())
+	got, err := radarr.Queues(t.Context())
 
 	require.NoError(t, err)
-	assert.Equal(t, []QueueItem{
+	assert.Equal(t, map[string][]QueueItem{"movies": {
 		{
 			ID:        101,
 			Title:     "Stuck Movie",
@@ -50,7 +50,7 @@ func TestRadarrQueue(t *testing.T) {
 			SecondsLeft: 12*60 + 34,
 			PosterURL:   "https://image.tmdb.org/t/p/w154/fake-downloading-poster.jpg",
 		},
-	}, got)
+	}}, got)
 }
 
 func TestParseTimeLeft(t *testing.T) {

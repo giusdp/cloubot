@@ -13,48 +13,52 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const testKey = "movies"
-
 type sourceResult struct {
-	items []arr.QueueItem
-	err   error
+	queues map[string][]arr.QueueItem
+	err    error
 }
 
 type fakeSource struct {
+	feeds   []arr.Feed
 	results []sourceResult
 	calls   chan struct{}
 }
 
 func newFakeSource(results ...sourceResult) *fakeSource {
-	return &fakeSource{results: results, calls: make(chan struct{}, 100)}
+	return &fakeSource{feeds: []arr.Feed{{Name: "movies"}}, results: results, calls: make(chan struct{}, 100)}
 }
 
-func (f *fakeSource) Queue(context.Context) ([]arr.QueueItem, error) {
+func (f *fakeSource) Feeds() []arr.Feed { return f.feeds }
+
+func (f *fakeSource) Queues(context.Context) (map[string][]arr.QueueItem, error) {
 	r := f.results[0]
 	if len(f.results) > 1 {
 		f.results = f.results[1:]
 	}
 	f.calls <- struct{}{}
-	return r.items, r.err
+	return r.queues, r.err
+}
+
+type put struct {
+	key   string
+	value []byte
 }
 
 type fakePublisher struct {
-	t        *testing.T
 	failNext int
-	puts     chan []byte
+	puts     chan put
 }
 
-func newFakePublisher(t *testing.T) *fakePublisher {
-	return &fakePublisher{t: t, puts: make(chan []byte, 100)}
+func newFakePublisher() *fakePublisher {
+	return &fakePublisher{puts: make(chan put, 100)}
 }
 
 func (f *fakePublisher) Put(_ context.Context, key string, value []byte) error {
-	assert.Equal(f.t, testKey, key)
 	if f.failNext > 0 {
 		f.failNext--
 		return errors.New("broker down")
 	}
-	f.puts <- value
+	f.puts <- put{key, value}
 	return nil
 }
 
@@ -62,7 +66,7 @@ func startPoller(t *testing.T, src *fakeSource, pub *fakePublisher, interval tim
 	t.Helper()
 	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan error, 1)
-	p := New(src, pub, testKey, interval, slog.New(slog.DiscardHandler))
+	p := New(src, pub, interval, slog.New(slog.DiscardHandler))
 	go func() { done <- p.Run(ctx) }()
 	t.Cleanup(func() {
 		cancel()
@@ -87,11 +91,17 @@ func receive[T any](t *testing.T, ch <-chan T) T {
 	}
 }
 
-func published(t *testing.T, pub *fakePublisher) []arr.QueueItem {
+func movies(items []arr.QueueItem) sourceResult {
+	return sourceResult{queues: map[string][]arr.QueueItem{"movies": items}}
+}
+
+func assertPublished(t *testing.T, pub *fakePublisher, wantKey string, want []arr.QueueItem) {
 	t.Helper()
+	p := receive(t, pub.puts)
 	var items []arr.QueueItem
-	require.NoError(t, json.Unmarshal(receive(t, pub.puts), &items))
-	return items
+	require.NoError(t, json.Unmarshal(p.value, &items))
+	assert.Equal(t, wantKey, p.key)
+	assert.Equal(t, want, items)
 }
 
 var (
@@ -100,44 +110,59 @@ var (
 )
 
 func TestPublishesImmediatelyOnStart(t *testing.T) {
-	pub := newFakePublisher(t)
-	startPoller(t, newFakeSource(sourceResult{items: queueA}), pub, time.Hour)
+	pub := newFakePublisher()
+	startPoller(t, newFakeSource(movies(queueA)), pub, time.Hour)
 
-	assert.Equal(t, queueA, published(t, pub))
+	assertPublished(t, pub, "movies", queueA)
 }
 
 func TestPublishesWhenQueueChanges(t *testing.T) {
-	pub := newFakePublisher(t)
-	startPoller(t, newFakeSource(sourceResult{items: queueA}, sourceResult{items: queueB}), pub, time.Millisecond)
+	pub := newFakePublisher()
+	startPoller(t, newFakeSource(movies(queueA), movies(queueB)), pub, time.Millisecond)
 
-	assert.Equal(t, queueA, published(t, pub))
-	assert.Equal(t, queueB, published(t, pub))
+	assertPublished(t, pub, "movies", queueA)
+	assertPublished(t, pub, "movies", queueB)
 }
 
-func TestSkipsUnchangedQueue(t *testing.T) {
-	src := newFakeSource(sourceResult{items: queueA})
-	pub := newFakePublisher(t)
+func TestPublishesOnlyTheFeedsThatChanged(t *testing.T) {
+	before := sourceResult{queues: map[string][]arr.QueueItem{"shows": queueA, "anime": queueA}}
+	after := sourceResult{queues: map[string][]arr.QueueItem{"shows": queueA, "anime": queueB}}
+	src := newFakeSource(before, after)
+	src.feeds = []arr.Feed{{Name: "shows"}, {Name: "anime"}}
+	pub := newFakePublisher()
 	startPoller(t, src, pub, time.Millisecond)
+
+	first, second := receive(t, pub.puts), receive(t, pub.puts)
+	assert.ElementsMatch(t, []string{"shows", "anime"}, []string{first.key, second.key})
+	assertPublished(t, pub, "anime", queueB)
 
 	for range 3 {
 		receive(t, src.calls)
 	}
+	assert.Empty(t, pub.puts)
+}
 
-	assert.Len(t, pub.puts, 1)
+func TestPublishesAnEmptyListForAFeedWithNothingQueued(t *testing.T) {
+	pub := newFakePublisher()
+	startPoller(t, newFakeSource(sourceResult{}), pub, time.Hour)
+
+	p := receive(t, pub.puts)
+	assert.Equal(t, "movies", p.key)
+	assert.JSONEq(t, "[]", string(p.value))
 }
 
 func TestKeepsPollingAfterSourceError(t *testing.T) {
-	pub := newFakePublisher(t)
-	src := newFakeSource(sourceResult{err: errors.New("radarr down")}, sourceResult{items: queueA})
+	pub := newFakePublisher()
+	src := newFakeSource(sourceResult{err: errors.New("radarr down")}, movies(queueA))
 	startPoller(t, src, pub, time.Millisecond)
 
-	assert.Equal(t, queueA, published(t, pub))
+	assertPublished(t, pub, "movies", queueA)
 }
 
 func TestRetriesAfterPublishError(t *testing.T) {
-	pub := newFakePublisher(t)
+	pub := newFakePublisher()
 	pub.failNext = 1
-	startPoller(t, newFakeSource(sourceResult{items: queueA}), pub, time.Millisecond)
+	startPoller(t, newFakeSource(movies(queueA)), pub, time.Millisecond)
 
-	assert.Equal(t, queueA, published(t, pub))
+	assertPublished(t, pub, "movies", queueA)
 }

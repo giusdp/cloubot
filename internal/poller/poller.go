@@ -16,23 +16,23 @@ type Publisher interface {
 
 type Poller struct {
 	source   arr.Source
+	feeds    []arr.Feed
 	pub      Publisher
-	key      string
 	interval time.Duration
 	logger   *slog.Logger
 }
 
-func New(source arr.Source, pub Publisher, key string, interval time.Duration, logger *slog.Logger) *Poller {
-	return &Poller{source: source, pub: pub, key: key, interval: interval, logger: logger.With("key", key)}
+func New(source arr.Source, pub Publisher, interval time.Duration, logger *slog.Logger) *Poller {
+	return &Poller{source: source, feeds: source.Feeds(), pub: pub, interval: interval, logger: logger}
 }
 
 func (p *Poller) Run(ctx context.Context) error {
 	ticker := time.NewTicker(p.interval)
 	defer ticker.Stop()
 
-	var last []byte
+	last := make(map[string][]byte)
 	for {
-		last = p.poll(ctx, last)
+		p.poll(ctx, last)
 		select {
 		case <-ctx.Done():
 			return nil
@@ -41,30 +41,35 @@ func (p *Poller) Run(ctx context.Context) error {
 	}
 }
 
-func (p *Poller) poll(ctx context.Context, last []byte) []byte {
-	items, err := p.source.Queue(ctx)
+func (p *Poller) poll(ctx context.Context, last map[string][]byte) {
+	queues, err := p.source.Queues(ctx)
 	if err != nil {
 		if ctx.Err() == nil {
 			p.logger.Error("fetch queue failed", "err", err)
 		}
-		return last
+		return
 	}
 
-	data, err := json.Marshal(items)
-	if err != nil {
-		p.logger.Error("encode queue failed", "err", err)
-		return last
-	}
-	if bytes.Equal(data, last) {
-		return last
-	}
-
-	if err := p.pub.Put(ctx, p.key, data); err != nil {
-		if ctx.Err() == nil {
-			p.logger.Error("publish queue failed", "err", err)
+	for _, feed := range p.feeds {
+		key, items := feed.Name, queues[feed.Name]
+		if items == nil {
+			items = []arr.QueueItem{}
 		}
-		return last
+		data, err := json.Marshal(items)
+		if err != nil {
+			p.logger.Error("encode queue failed", "key", key, "err", err)
+			continue
+		}
+		if bytes.Equal(data, last[key]) {
+			continue
+		}
+		if err := p.pub.Put(ctx, key, data); err != nil {
+			if ctx.Err() == nil {
+				p.logger.Error("publish queue failed", "key", key, "err", err)
+			}
+			continue
+		}
+		p.logger.Debug("queue published", "key", key, "items", len(items))
+		last[key] = data
 	}
-	p.logger.Debug("queue published", "items", len(items))
-	return data
 }

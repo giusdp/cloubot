@@ -58,17 +58,20 @@ func run() error {
 		}
 	}()
 
-	feeds, err := arr.NewFeeds(cfg.Radarr, cfg.Sonarr)
+	sources, err := arr.NewSources(cfg.Radarr, cfg.Sonarr)
 	if err != nil {
 		return err
 	}
 
 	g, ctx := errgroup.WithContext(ctx)
 
-	webFeeds := make([]web.Feed, 0, len(feeds))
-	for _, f := range feeds {
-		webFeeds = append(webFeeds, web.Feed{Name: f.Name, Title: f.Title})
-		p := poller.New(f.Source, brk, f.Name, cfg.PollInterval, logger)
+	var feeds []web.Feed
+	for _, src := range sources {
+		for _, f := range src.Feeds() {
+			feeds = append(feeds, web.Feed(f))
+		}
+		p := poller.New(src, brk, cfg.PollInterval, logger)
+
 		g.Go(func() error { return p.Run(ctx) })
 	}
 
@@ -76,7 +79,7 @@ func run() error {
 		Addr:     cfg.HTTPAddr,
 		Static:   miniapp.FS(),
 		Watcher:  brk,
-		Feeds:    webFeeds,
+		Feeds:    feeds,
 		BotToken: cfg.TelegramToken,
 		Members:  b.Members(cfg.GroupChatID),
 	}, logger)

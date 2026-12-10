@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -14,7 +15,9 @@ func TestSonarrQueues(t *testing.T) {
 	fixture, err := os.ReadFile("testdata/sonarr_queue.json")
 	require.NoError(t, err)
 
+	var requests atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requests.Add(1)
 		assert.Equal(t, "true", r.URL.Query().Get("includeSeries"))
 		assert.False(t, r.URL.Query().Has("includeEpisode"))
 		_, err := w.Write(fixture)
@@ -25,12 +28,12 @@ func TestSonarrQueues(t *testing.T) {
 	sonarr, err := newSonarr(srv.URL, "sonarr-key")
 	require.NoError(t, err)
 
-	tests := []struct {
-		name  string
-		queue SeriesQueue
-		want  []QueueItem
-	}{
-		{"shows exclude anime", sonarr.Shows(), []QueueItem{
+	got, err := sonarr.Queues(t.Context())
+
+	require.NoError(t, err)
+	assert.EqualValues(t, 1, requests.Load())
+	assert.Equal(t, map[string][]QueueItem{
+		"shows": {
 			{
 				ID:          201,
 				Title:       "Fake Drama",
@@ -66,8 +69,8 @@ func TestSonarrQueues(t *testing.T) {
 				SecondsLeft: 10 * 60,
 				PosterURL:   "https://artworks.thetvdb.com/banners/v4/series/1/posters/fake-pack_t.jpg",
 			},
-		}},
-		{"anime", sonarr.Anime(), []QueueItem{
+		},
+		"anime": {
 			{
 				ID:          202,
 				Title:       "Fake Anime",
@@ -80,17 +83,8 @@ func TestSonarrQueues(t *testing.T) {
 				SecondsLeft: 26*3600 + 3*60 + 4,
 				PosterURL:   "https://image.tmdb.org/t/p/w154/fake-anime-poster.jpg",
 			},
-		}},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			got, err := tt.queue.Queue(t.Context())
-
-			require.NoError(t, err)
-			assert.Equal(t, tt.want, got)
-		})
-	}
+		},
+	}, got)
 }
 
 func TestSeasonRange(t *testing.T) {
