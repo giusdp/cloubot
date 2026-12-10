@@ -2,6 +2,7 @@ package web
 
 import (
 	"context"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -42,6 +43,8 @@ func TestServerShutsDownOnContextCancel(t *testing.T) {
 
 			base := "http://" + ln.Addr().String()
 			login, err := http.Post(base+"/api/session", "text/plain", strings.NewReader(signInitData(testBotToken, memberID, time.Now())))
+			require.NoError(t, err)
+			_, err = io.Copy(io.Discard, login.Body)
 			require.NoError(t, err)
 			require.NoError(t, login.Body.Close())
 			require.Len(t, login.Cookies(), 1)
