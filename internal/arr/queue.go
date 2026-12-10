@@ -3,7 +3,6 @@ package arr
 import (
 	"fmt"
 	"path"
-	"regexp"
 	"strings"
 	"time"
 )
@@ -55,8 +54,6 @@ func (r queueRecord) item(m media) QueueItem {
 	}
 }
 
-var directories = regexp.MustCompile(`(^|\s)(?:[A-Za-z]:)?[/\\](?:[^\s/\\]+[/\\])*([^\s/\\])`)
-
 func (r queueRecord) message() string {
 	message := r.ErrorMessage
 	if message == "" {
@@ -66,7 +63,17 @@ func (r queueRecord) message() string {
 		}
 		message = strings.Join(messages, "; ")
 	}
-	return directories.ReplaceAllString(message, "$1$2")
+	return hideDirectories(message)
+}
+
+func hideDirectories(message string) string {
+	words := strings.Fields(message)
+	for i, word := range words {
+		if strings.HasPrefix(word, "/") || len(word) > 2 && word[1] == ':' && word[2] == '\\' {
+			words[i] = path.Base(strings.ReplaceAll(word, `\`, "/"))
+		}
+	}
+	return strings.Join(words, " ")
 }
 
 type media struct {
