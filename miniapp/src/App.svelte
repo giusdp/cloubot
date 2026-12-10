@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { App as KonstaApp, Block, Page } from 'konsta/svelte'
   import QueueSection from './lib/QueueSection.svelte'
   import type { Feed } from './lib/queue'
   import { signIn } from './lib/session'
@@ -30,33 +31,29 @@
   start()
 </script>
 
-<main>
-  {#if error}
-    <p class="muted">{error}</p>
-  {:else if feeds}
-    {#each feeds as feed (feed.name)}
-      <QueueSection
-        title={feed.title}
-        source={feed.name}
-        {generation}
-        onclosed={reconnect}
-        bind:connected={open[feed.name]}
-      />
-    {/each}
-  {/if}
-</main>
+<KonstaApp theme="ios">
+  <Page>
+    {#if error}
+      <Block class="text-hint">{error}</Block>
+    {:else if feeds}
+      {#each feeds as feed (feed.name)}
+        <QueueSection
+          title={feed.title}
+          source={feed.name}
+          {generation}
+          onclosed={reconnect}
+          bind:connected={open[feed.name]}
+        />
+      {/each}
+    {/if}
+  </Page>
 
-{#if connecting}
-  <p class="status muted">{signingIn ? 'Signing in…' : 'Connecting…'}</p>
-{/if}
+  {#if connecting}
+    <p class="status text-xs text-hint">{signingIn ? 'Signing in…' : 'Connecting…'}</p>
+  {/if}
+</KonstaApp>
 
 <style>
-  main {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
   .status {
     position: fixed;
     left: 1rem;
@@ -64,8 +61,6 @@
       0.5rem + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom)) +
         var(--tg-content-safe-area-inset-bottom, 0px)
     );
-    margin: 0;
-    font-size: 0.8rem;
     pointer-events: none;
     animation: appear 0s 400ms both;
   }

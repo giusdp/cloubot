@@ -1,20 +1,21 @@
+@import 'tailwindcss';
+@import 'konsta/svelte/theme.css';
+
+@theme {
+  --color-brand-primary: #3390ec;
+  --color-ios-light-surface: var(--tg-theme-secondary-bg-color, #efeff4);
+  --color-ios-light-surface-1: var(--tg-theme-section-bg-color, #fff);
+  --color-ios-dark-surface: var(--tg-theme-secondary-bg-color, #000);
+  --color-ios-dark-surface-1: var(--tg-theme-section-bg-color, #1c1c1d);
+  --color-hint: var(--tg-theme-hint-color, #8e8e93);
+  --color-destructive: var(--tg-theme-destructive-text-color, #ff3b30);
+}
+
 :root {
-  --hint: var(--tg-theme-hint-color, color-mix(in srgb, currentColor 60%, transparent));
-  --separator: var(--tg-theme-section-separator-color, color-mix(in srgb, currentColor 15%, transparent));
-  --destructive: var(--tg-theme-destructive-text-color, #e53935);
-
-  font-family: system-ui, sans-serif;
-  color-scheme: light dark;
-  accent-color: var(--tg-theme-button-color);
-  background: var(--tg-theme-bg-color, Canvas);
-  color: var(--tg-theme-text-color, CanvasText);
+  color-scheme: light;
+  --k-color-primary: var(--tg-theme-button-color, #3390ec);
 }
 
-body {
-  margin: 0;
-  padding: 1rem;
-}
-
-.muted {
-  color: var(--hint);
+:root.dark {
+  color-scheme: dark;
 }

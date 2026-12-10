@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { BlockTitle, List, ListItem } from 'konsta/svelte'
   import QueueRow from './QueueRow.svelte'
   import { isActive } from './active.svelte'
   import type { QueueItem } from './queue'
@@ -35,33 +36,15 @@
   })
 </script>
 
-<section>
-  <h2>{title}</h2>
-
-  {#if items?.length}
-    <ul>
-      {#each items as item (item.id)}
-        <QueueRow {item} />
-      {/each}
-    </ul>
-  {:else if items}
-    <p class="muted">Nothing downloading.</p>
-  {/if}
-</section>
-
-<style>
-  h2 {
-    font-size: 1.1rem;
-    margin: 0 0 0.25rem;
-  }
-
-  p {
-    margin: 0.5rem 0;
-  }
-
-  ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-</style>
+<BlockTitle>{title}</BlockTitle>
+{#if items}
+  <List strong inset>
+    {#each items as item (item.id)}
+      <QueueRow {item} />
+    {:else}
+      <ListItem>
+        {#snippet title()}<span class="text-hint">Nothing downloading.</span>{/snippet}
+      </ListItem>
+    {/each}
+  </List>
+{/if}

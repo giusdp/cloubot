@@ -1,18 +1,17 @@
 <script lang="ts">
-  import { Tween } from 'svelte/motion'
+  import { Progressbar } from 'konsta/svelte'
   import { formatBytes, formatDuration, formatState, type QueueItem } from './queue'
 
   let { item }: { item: QueueItem } = $props()
 
   const sized = $derived(item.size > 0)
-  const shown = Tween.of(() => item.progress, { duration: 500 })
 </script>
 
 {#if sized}
-  <progress value={shown.current} aria-label="{item.title} {item.season ?? ''} progress"></progress>
+  <Progressbar class="my-2" progress={item.progress} />
 {/if}
-<div class="meta muted">
-  <span>{formatState(item.state)}{#if sized} · {Math.round(item.progress * 100)}%{/if}</span>
+<div class="flex flex-wrap gap-x-3 text-xs text-hint">
+  <span>{formatState(item.state)}{sized ? ` · ${Math.round(item.progress * 100)}%` : ''}</span>
   {#if sized}
     <span>{formatBytes(item.size - item.sizeLeft)} / {formatBytes(item.size)}</span>
   {/if}
@@ -21,24 +20,5 @@
   {/if}
 </div>
 {#if item.message}
-  <div class="message">{item.message}</div>
+  <div class="mt-1 text-xs text-destructive">{item.message}</div>
 {/if}
-
-<style>
-  progress {
-    width: 100%;
-    height: 0.4rem;
-  }
-
-  .meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    font-size: 0.8rem;
-  }
-
-  .message {
-    font-size: 0.8rem;
-    color: var(--destructive);
-  }
-</style>

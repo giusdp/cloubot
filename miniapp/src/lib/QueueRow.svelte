@@ -1,86 +1,49 @@
 <script lang="ts">
+  import { ListItem } from 'konsta/svelte'
   import QueueProgress from './QueueProgress.svelte'
   import type { QueueItem } from './queue'
 
   let { item }: { item: QueueItem } = $props()
 
   let open = $state(false)
+  const toggle = () => (open = !open)
 </script>
 
-<li>
-  {#if item.posterUrl}
-    <img src={item.posterUrl} alt="" loading="lazy" />
-  {/if}
-  <div class="info">
-    <div class="title"><span class="name">{item.title}</span> <span class="muted">{item.season ?? `(${item.year})`}</span></div>
-    <QueueProgress {item} />
-    {#if item.downloads}
-      <button class="toggle muted" aria-expanded={open} onclick={() => (open = !open)}>
-        {open ? '▾' : '▸'} {item.episodes} episodes
-      </button>
-      {#if open}
-        {#each item.downloads as download (download.id)}
-          <div class="info download">
-            <span class="episode">{download.season}</span>
-            <QueueProgress item={download} />
-          </div>
-        {/each}
-      {/if}
-    {/if}
-  </div>
-</li>
+{#snippet poster()}
+  <img src={item.posterUrl} alt="" loading="lazy" class="aspect-[2/3] w-12 rounded object-cover" />
+{/snippet}
 
-<style>
-  li {
-    display: flex;
-    gap: 0.75rem;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--separator);
-  }
+{#snippet indent()}
+  <div class="w-12"></div>
+{/snippet}
 
-  img {
-    width: 3rem;
-    aspect-ratio: 2 / 3;
-    object-fit: cover;
-    border-radius: 0.25rem;
-  }
+{#snippet episodes()}
+  {item.episodes} episodes
+  <svg class="size-4 opacity-40 transition-transform" class:rotate-90={open} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+{/snippet}
 
-  .info {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-  }
-
-  .title {
-    display: flex;
-    gap: 0.3em;
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  .name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .toggle {
-    align-self: flex-start;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-
-  .download {
-    padding-top: 0.6rem;
-  }
-
-  .episode {
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-</style>
+<ListItem
+  link={!!item.downloads}
+  linkComponent="button"
+  linkProps={{ type: 'button', 'aria-expanded': open }}
+  contentClass="w-full text-left"
+  chevron={false}
+  onClick={item.downloads && toggle}
+  after={item.downloads && episodes}
+  media={item.posterUrl ? poster : undefined}
+>
+  {#snippet title()}
+    {item.title}
+    <span class="text-hint">{item.season ?? `(${item.year})`}</span>
+  {/snippet}
+  {#snippet subtitle()}<QueueProgress {item} />{/snippet}
+</ListItem>
+{#if open && item.downloads}
+  {#each item.downloads as download (download.id)}
+    <ListItem title={download.season} media={item.posterUrl ? indent : undefined}>
+      {#snippet subtitle()}<QueueProgress item={download} />{/snippet}
+    </ListItem>
+  {/each}
+{/if}
