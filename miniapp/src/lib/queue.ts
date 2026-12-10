@@ -53,3 +53,19 @@ export function formatBytes(bytes: number): string {
   }
   return `${value.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`
 }
+
+function byId(items: QueueItem[]): Map<string, QueueItem> {
+  return new Map(items.flatMap((item) => [item, ...(item.downloads ?? [])]).map((item) => [item.id, item]))
+}
+
+export function change(prev: QueueItem[], next: QueueItem[]): 'success' | 'warning' | undefined {
+  const before = byId(prev)
+  let result: 'success' | undefined
+  for (const item of byId(next).values()) {
+    const was = before.get(item.id)
+    if (!was) continue
+    if (item.message && !was.message) return 'warning'
+    if (item.progress >= 1 && was.progress < 1) result = 'success'
+  }
+  return result
+}

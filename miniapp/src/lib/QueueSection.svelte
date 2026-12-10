@@ -2,7 +2,8 @@
   import { BlockTitle, List, ListItem } from 'konsta/svelte'
   import QueueRow from './QueueRow.svelte'
   import { isActive } from './active.svelte'
-  import type { QueueItem } from './queue'
+  import { haptics } from './haptics'
+  import { change, type QueueItem } from './queue'
 
   type Props = {
     title: string
@@ -28,7 +29,12 @@
       connected = false
       if (stream.readyState === EventSource.CLOSED) onclosed(openedIn === current)
     }
-    stream.onmessage = (event) => (items = JSON.parse(event.data))
+    stream.onmessage = (event) => {
+      const next: QueueItem[] = JSON.parse(event.data)
+      const felt = items && change(items, next)
+      if (felt) haptics[felt]()
+      items = next
+    }
     return () => {
       stream.close()
       connected = false

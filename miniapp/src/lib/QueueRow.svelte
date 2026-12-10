@@ -1,12 +1,16 @@
 <script lang="ts">
   import { ListItem } from 'konsta/svelte'
+  import { haptics } from './haptics'
   import QueueProgress from './QueueProgress.svelte'
   import type { QueueItem } from './queue'
 
   let { item }: { item: QueueItem } = $props()
 
   let open = $state(false)
-  const toggle = () => (open = !open)
+  const toggle = () => {
+    open = !open
+    haptics.tap()
+  }
 </script>
 
 {#snippet poster()}
