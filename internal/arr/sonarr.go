@@ -39,7 +39,8 @@ type sonarrRecord struct {
 	EpisodeID    int    `json:"episodeId"`
 	SeasonNumber int    `json:"seasonNumber"`
 	Episode      struct {
-		EpisodeNumber int `json:"episodeNumber"`
+		EpisodeNumber int    `json:"episodeNumber"`
+		Title         string `json:"title"`
 	} `json:"episode"`
 	Series struct {
 		media
@@ -62,6 +63,7 @@ type download struct {
 	episodes    int
 	episode     int
 	episodeID   int
+	title       string
 }
 
 func (d *download) label() string {
@@ -114,6 +116,7 @@ func (s *Sonarr) Queues(ctx context.Context) (map[string][]QueueItem, error) {
 			episodes:  1,
 			episode:   rec.Episode.EpisodeNumber,
 			episodeID: rec.EpisodeID,
+			title:     rec.Episode.Title,
 		}
 		downloads = append(downloads, d)
 		if rec.DownloadID != "" {
@@ -207,6 +210,9 @@ func (sh show) item(stills map[int]string) QueueItem {
 	for _, d := range sh {
 		child := d.item
 		child.Season = d.label()
+		if d.episodes == 1 {
+			child.EpisodeTitle = d.title
+		}
 		child.StillURL = stills[d.episodeID]
 		item.Size += child.Size
 		item.SizeLeft += child.SizeLeft

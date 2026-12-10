@@ -38,7 +38,11 @@
 </ListItem>
 {#if open && item.downloads}
   {#each item.downloads as download (download.id)}
-    <ListItem title={download.season}>
+    <ListItem>
+      {#snippet title()}
+        <span class="text-hint">{download.season}</span>
+        {download.episodeTitle}
+      {/snippet}
       {#snippet media()}
         {#if download.stillUrl}
           <img src={download.stillUrl} alt="" loading="lazy" class="aspect-video w-20 rounded object-cover" />

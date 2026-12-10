@@ -9,21 +9,22 @@ import (
 )
 
 type QueueItem struct {
-	ID          string      `json:"id"`
-	Title       string      `json:"title"`
-	Year        int         `json:"year"`
-	Season      string      `json:"season,omitempty"`
-	Status      string      `json:"status"`
-	State       string      `json:"state"`
-	Message     string      `json:"message,omitempty"`
-	Size        int64       `json:"size"`
-	SizeLeft    int64       `json:"sizeLeft"`
-	Progress    float64     `json:"progress"`
-	SecondsLeft int64       `json:"secondsLeft"`
-	PosterURL   string      `json:"posterUrl,omitempty"`
-	StillURL    string      `json:"stillUrl,omitempty"`
-	Episodes    int         `json:"episodes,omitempty"`
-	Downloads   []QueueItem `json:"downloads,omitempty"`
+	ID           string      `json:"id"`
+	Title        string      `json:"title"`
+	Year         int         `json:"year"`
+	Season       string      `json:"season,omitempty"`
+	EpisodeTitle string      `json:"episodeTitle,omitempty"`
+	Status       string      `json:"status"`
+	State        string      `json:"state"`
+	Message      string      `json:"message,omitempty"`
+	Size         int64       `json:"size"`
+	SizeLeft     int64       `json:"sizeLeft"`
+	Progress     float64     `json:"progress"`
+	SecondsLeft  int64       `json:"secondsLeft"`
+	PosterURL    string      `json:"posterUrl,omitempty"`
+	StillURL     string      `json:"stillUrl,omitempty"`
+	Episodes     int         `json:"episodes,omitempty"`
+	Downloads    []QueueItem `json:"downloads,omitempty"`
 }
 
 type queueRecord struct {
