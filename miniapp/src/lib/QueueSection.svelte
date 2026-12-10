@@ -3,23 +3,25 @@
   import { isActive } from './active.svelte'
   import type { QueueItem } from './queue'
 
-  let { title, source, onclosed }: { title: string; source: string; onclosed: (opened: boolean) => void } = $props()
+  type Props = { title: string; source: string; generation: number; onclosed: (opened: boolean) => void }
+  let { title, source, generation, onclosed }: Props = $props()
 
   let items = $state.raw<QueueItem[] | null>(null)
   let readyState = $state<number>(EventSource.CONNECTING)
-  let opened = false
+  let openedIn = 0
 
   $effect(() => {
     if (!isActive()) return
+    const current = generation
     const stream = new EventSource(`/api/queue/${source}/stream`)
     readyState = stream.readyState
     stream.onopen = () => {
-      opened = true
+      openedIn = current
       readyState = stream.readyState
     }
     stream.onerror = () => {
       readyState = stream.readyState
-      if (readyState === EventSource.CLOSED) onclosed(opened)
+      if (readyState === EventSource.CLOSED) onclosed(openedIn === current)
     }
     stream.onmessage = (event) => (items = JSON.parse(event.data))
     return () => stream.close()

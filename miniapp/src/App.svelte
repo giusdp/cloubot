@@ -1,24 +1,43 @@
 <script lang="ts">
   import QueueSection from './lib/QueueSection.svelte'
+  import type { Feed } from './lib/queue'
   import { signIn } from './lib/session'
 
-  let session = $state(signIn())
+  let feeds = $state.raw<Feed[] | null>(null)
+  let generation = $state(0)
+  let error = $state<string | null>(null)
+  let signingIn = false
+
+  function start() {
+    if (signingIn) return
+    signingIn = true
+    signIn()
+      .then((list) => {
+        feeds = list
+        generation++
+      })
+      .catch((e: Error) => (error = e.message))
+      .finally(() => (signingIn = false))
+  }
 
   function reconnect(opened: boolean) {
-    session = opened ? signIn() : Promise.reject(new Error('Disconnected. Reopen the dashboard.'))
+    if (opened) start()
+    else error = 'Disconnected. Reopen the dashboard.'
   }
+
+  start()
 </script>
 
 <main>
-  {#await session}
+  {#if error}
+    <p class="muted">{error}</p>
+  {:else if !feeds}
     <p class="muted">Signing in…</p>
-  {:then feeds}
+  {:else}
     {#each feeds as feed (feed.name)}
-      <QueueSection title={feed.title} source={feed.name} onclosed={reconnect} />
+      <QueueSection title={feed.title} source={feed.name} {generation} onclosed={reconnect} />
     {/each}
-  {:catch error}
-    <p class="muted">{error.message}</p>
-  {/await}
+  {/if}
 </main>
 
 <style>
