@@ -1,15 +1,18 @@
 <script lang="ts">
   import QueueRow from './QueueRow.svelte'
+  import { isActive } from './active.svelte'
   import type { QueueItem } from './queue'
 
   let { title, source, onclosed }: { title: string; source: string; onclosed: (opened: boolean) => void } = $props()
 
   let items = $state.raw<QueueItem[] | null>(null)
   let readyState = $state<number>(EventSource.CONNECTING)
+  let opened = false
 
   $effect(() => {
+    if (!isActive()) return
     const stream = new EventSource(`/api/queue/${source}/stream`)
-    let opened = false
+    readyState = stream.readyState
     stream.onopen = () => {
       opened = true
       readyState = stream.readyState
