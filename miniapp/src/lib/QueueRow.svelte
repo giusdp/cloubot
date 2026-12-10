@@ -15,17 +15,17 @@
     <div class="title"><span class="name">{item.title}</span> <span class="muted">{item.season ?? `(${item.year})`}</span></div>
     <QueueProgress {item} />
     {#if item.downloads}
-      <details bind:open>
-        <summary class="muted">{item.episodes} episodes</summary>
-        {#if open}
-          {#each item.downloads as download (download.id)}
-            <div class="info download">
-              <span class="episode">{download.season}</span>
-              <QueueProgress item={download} />
-            </div>
-          {/each}
-        {/if}
-      </details>
+      <button class="toggle muted" aria-expanded={open} onclick={() => (open = !open)}>
+        {open ? '▾' : '▸'} {item.episodes} episodes
+      </button>
+      {#if open}
+        {#each item.downloads as download (download.id)}
+          <div class="info download">
+            <span class="episode">{download.season}</span>
+            <QueueProgress item={download} />
+          </div>
+        {/each}
+      {/if}
     {/if}
   </div>
 </li>
@@ -65,7 +65,12 @@
     text-overflow: ellipsis;
   }
 
-  summary {
+  .toggle {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
     font-size: 0.8rem;
     cursor: pointer;
   }
