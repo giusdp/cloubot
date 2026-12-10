@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Tween } from 'svelte/motion'
-  import { formatBytes, formatDuration, type QueueItem } from './queue'
+  import { formatBytes, formatDuration, formatState, type QueueItem } from './queue'
 
   let { item }: { item: QueueItem } = $props()
 
-  const percent = $derived(Math.round(item.progress * 100))
+  const sized = $derived(item.size > 0)
   const shown = Tween.of(() => item.progress, { duration: 500 })
 </script>
 
@@ -14,10 +14,12 @@
   {/if}
   <div class="info">
     <div class="title"><span class="name">{item.title}</span> <span class="muted">{item.season ?? `(${item.year})`}</span></div>
-    <progress value={shown.current} aria-label="{item.title} progress"></progress>
+    {#if sized}
+      <progress value={shown.current} aria-label="{item.title} progress"></progress>
+    {/if}
     <div class="meta muted">
-      <span>{item.state} · {percent}%</span>
-      {#if item.size > 0}
+      <span>{formatState(item.state)}{#if sized} · {Math.round(item.progress * 100)}%{/if}</span>
+      {#if sized}
         <span>{formatBytes(item.size - item.sizeLeft)} / {formatBytes(item.size)}</span>
       {/if}
       {#if item.secondsLeft > 0}

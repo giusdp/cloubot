@@ -23,13 +23,18 @@ type QueueItem struct {
 }
 
 type queueRecord struct {
-	ID                   int     `json:"id"`
-	Status               string  `json:"status"`
-	TrackedDownloadState string  `json:"trackedDownloadState"`
-	ErrorMessage         string  `json:"errorMessage"`
-	Size                 float64 `json:"size"`
-	SizeLeft             float64 `json:"sizeleft"`
-	TimeLeft             string  `json:"timeleft"`
+	ID                   int             `json:"id"`
+	Status               string          `json:"status"`
+	TrackedDownloadState string          `json:"trackedDownloadState"`
+	ErrorMessage         string          `json:"errorMessage"`
+	StatusMessages       []statusMessage `json:"statusMessages"`
+	Size                 float64         `json:"size"`
+	SizeLeft             float64         `json:"sizeleft"`
+	TimeLeft             string          `json:"timeleft"`
+}
+
+type statusMessage struct {
+	Messages []string `json:"messages"`
 }
 
 func (r queueRecord) item(m media) QueueItem {
@@ -41,12 +46,23 @@ func (r queueRecord) item(m media) QueueItem {
 		PosterURL:   posterURL(m.Images),
 		Status:      r.Status,
 		State:       r.TrackedDownloadState,
-		Message:     r.ErrorMessage,
+		Message:     r.message(),
 		Size:        size,
 		SizeLeft:    sizeLeft,
 		Progress:    progress(size, sizeLeft),
 		SecondsLeft: int64(parseTimeLeft(r.TimeLeft).Seconds()),
 	}
+}
+
+func (r queueRecord) message() string {
+	if r.ErrorMessage != "" {
+		return r.ErrorMessage
+	}
+	var messages []string
+	for _, sm := range r.StatusMessages {
+		messages = append(messages, sm.Messages...)
+	}
+	return strings.Join(messages, "; ")
 }
 
 type media struct {

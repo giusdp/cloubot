@@ -54,7 +54,7 @@ func TestSonarrQueues(t *testing.T) {
 				Season:  "S2026",
 				Status:  "queued",
 				State:   "importPending",
-				Message: "No files found are eligible for import",
+				Message: "No files found are eligible for import in /downloads/Fake.Late.Show.S2026E01.iso; Sample",
 			},
 			{
 				ID:          204,

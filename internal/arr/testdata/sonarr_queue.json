@@ -80,8 +80,17 @@
       "status": "queued",
       "trackedDownloadStatus": "warning",
       "trackedDownloadState": "importPending",
-      "statusMessages": [],
-      "errorMessage": "No files found are eligible for import",
+      "statusMessages": [
+        {
+          "title": "Fake.Late.Show.S2026E01",
+          "messages": ["No files found are eligible for import in /downloads/Fake.Late.Show.S2026E01.iso"]
+        },
+        {
+          "title": "Fake.Late.Show.S2026E01.sample",
+          "messages": ["Sample"]
+        }
+      ],
+      "errorMessage": null,
       "downloadId": "0000000000000000000000000000000000000033",
       "protocol": "usenet",
       "downloadClient": "SABnzbd",

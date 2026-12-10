@@ -18,6 +18,17 @@ export interface QueueItem {
   posterUrl?: string
 }
 
+const stateLabels: Record<string, string> = {
+  importPending: 'Waiting to import',
+  failedPending: 'Failed',
+}
+
+export function formatState(state: string): string {
+  if (state in stateLabels) return stateLabels[state]
+  const words = state.replace(/[A-Z]/g, ' $&').toLowerCase()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
 export function formatDuration(total: number): string {
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
