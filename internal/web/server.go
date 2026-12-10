@@ -9,6 +9,8 @@ import (
 	"net"
 	"net/http"
 	"time"
+
+	"github.com/giusdp/cloubot/internal/logging"
 )
 
 const shutdownTimeout = 5 * time.Second
@@ -31,7 +33,7 @@ func NewServer(opts Options, logger *slog.Logger) *Server {
 	return &Server{
 		srv: &http.Server{
 			Addr:              opts.Addr,
-			Handler:           newRouter(opts, logger),
+			Handler:           logging.HTTPMiddleware(logger)(newRouter(opts, logger)),
 			ReadHeaderTimeout: 5 * time.Second,
 		},
 		logger: logger,

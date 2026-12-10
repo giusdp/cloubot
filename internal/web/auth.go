@@ -55,6 +55,7 @@ func (a *authenticator) authorize(w http.ResponseWriter, r *http.Request, userID
 		a.logger.Error("membership check failed", "err", err)
 		http.Error(w, "try again later", http.StatusServiceUnavailable)
 	case !member:
+		a.logger.Warn("not a group member", "user_id", userID)
 		http.Error(w, "group members only", http.StatusForbidden)
 	default:
 		return true
@@ -72,7 +73,10 @@ func (a *authenticator) signIn() http.Handler {
 
 		var userID int64
 		data, err := tgbot.ValidateWebAppInitData(string(initData), a.token)
-		if err == nil && data.User != nil && data.CheckAuthDate(sessionLifetime) == nil {
+		switch {
+		case err != nil:
+			a.logger.Warn("sign in rejected", "err", err)
+		case data.User != nil && data.CheckAuthDate(sessionLifetime) == nil:
 			userID = data.User.ID
 		}
 		if !a.authorize(w, r, userID) {
