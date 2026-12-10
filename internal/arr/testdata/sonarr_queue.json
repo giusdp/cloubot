@@ -183,6 +183,7 @@
     },
     {
       "seriesId": 5,
+      "episodeId": 3009,
       "seasonNumber": 3,
       "series": {
         "title": "Fake Episode Show",
@@ -217,6 +218,7 @@
     },
     {
       "seriesId": 5,
+      "episodeId": 3008,
       "seasonNumber": 3,
       "series": {
         "title": "Fake Episode Show",
@@ -251,6 +253,7 @@
     },
     {
       "seriesId": 5,
+      "episodeId": 3007,
       "seasonNumber": 3,
       "series": {
         "title": "Fake Episode Show",

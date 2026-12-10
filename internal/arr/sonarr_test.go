@@ -1,6 +1,7 @@
 package arr
 
 import (
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -11,27 +12,48 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSonarrQueues(t *testing.T) {
-	fixture, err := os.ReadFile("testdata/sonarr_queue.json")
+func fakeSonarr(t *testing.T, episodes http.HandlerFunc) (*Sonarr, *atomic.Int32) {
+	queue, err := os.ReadFile("testdata/sonarr_queue.json")
 	require.NoError(t, err)
 
-	var requests atomic.Int32
+	var episodeRequests atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requests.Add(1)
+		if r.URL.Path == "/api/v3/episode" {
+			episodeRequests.Add(1)
+			episodes(w, r)
+			return
+		}
+		assert.Equal(t, "/api/v3/queue", r.URL.Path)
 		assert.Equal(t, "true", r.URL.Query().Get("includeSeries"))
 		assert.Equal(t, "true", r.URL.Query().Get("includeEpisode"))
-		_, err := w.Write(fixture)
+		_, err := w.Write(queue)
 		assert.NoError(t, err)
 	}))
 	t.Cleanup(srv.Close)
 
-	sonarr, err := newSonarr(srv.URL, "sonarr-key")
+	sonarr, err := newSonarr(srv.URL, "sonarr-key", slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
+	return sonarr, &episodeRequests
+}
+
+func serveEpisodes(t *testing.T) http.HandlerFunc {
+	episodes, err := os.ReadFile("testdata/sonarr_episodes.json")
+	require.NoError(t, err)
+
+	return func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "true", r.URL.Query().Get("includeImages"))
+		assert.ElementsMatch(t, []string{"3007", "3008", "3009"}, r.URL.Query()["episodeIds"])
+		_, err := w.Write(episodes)
+		assert.NoError(t, err)
+	}
+}
+
+func TestSonarrQueues(t *testing.T) {
+	sonarr, _ := fakeSonarr(t, serveEpisodes(t))
 
 	got, err := sonarr.Queues(t.Context())
 
 	require.NoError(t, err)
-	assert.EqualValues(t, 1, requests.Load())
 	assert.Equal(t, map[string][]QueueItem{
 		"shows": {
 			{
@@ -89,6 +111,7 @@ func TestSonarrQueues(t *testing.T) {
 						Title:     "Fake Episode Show",
 						Year:      2019,
 						Season:    "S03E01",
+						StillURL:  "https://images.example.com/fake-episode-show-s03e01.jpg",
 						Status:    "completed",
 						State:     "importBlocked",
 						Message:   "Not an upgrade for existing episode file(s)",
@@ -101,6 +124,7 @@ func TestSonarrQueues(t *testing.T) {
 						Title:       "Fake Episode Show",
 						Year:        2019,
 						Season:      "S03E02",
+						StillURL:    "https://images.example.com/fake-episode-show-s03e02.jpg",
 						Status:      "downloading",
 						State:       "downloading",
 						Size:        1000000000,
@@ -139,6 +163,46 @@ func TestSonarrQueues(t *testing.T) {
 			},
 		},
 	}, got)
+}
+
+func episodeStills(queues map[string][]QueueItem) []string {
+	var stills []string
+	for _, item := range queues["shows"] {
+		for _, d := range item.Downloads {
+			stills = append(stills, d.StillURL)
+		}
+	}
+	return stills
+}
+
+func TestSonarrKeepsEpisodeStills(t *testing.T) {
+	sonarr, requests := fakeSonarr(t, serveEpisodes(t))
+
+	_, err := sonarr.Queues(t.Context())
+	require.NoError(t, err)
+	got, err := sonarr.Queues(t.Context())
+
+	require.NoError(t, err)
+	assert.EqualValues(t, 1, requests.Load())
+	assert.Equal(t, []string{
+		"https://images.example.com/fake-episode-show-s03e01.jpg",
+		"https://images.example.com/fake-episode-show-s03e02.jpg",
+		"",
+	}, episodeStills(got))
+}
+
+func TestSonarrQueuesWithoutEpisodeStills(t *testing.T) {
+	sonarr, requests := fakeSonarr(t, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	})
+
+	_, err := sonarr.Queues(t.Context())
+	require.NoError(t, err)
+	got, err := sonarr.Queues(t.Context())
+
+	require.NoError(t, err)
+	assert.EqualValues(t, 2, requests.Load())
+	assert.Equal(t, []string{"", "", ""}, episodeStills(got))
 }
 
 func TestSeasonRange(t *testing.T) {

@@ -1,0 +1,24 @@
+[
+  {
+    "id": 3007,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://images.example.com/fake-episode-show-s03e01.jpg"
+      }
+    ]
+  },
+  {
+    "id": 3008,
+    "images": [
+      {
+        "coverType": "screenshot",
+        "remoteUrl": "https://images.example.com/fake-episode-show-s03e02.jpg"
+      }
+    ]
+  },
+  {
+    "id": 3009,
+    "images": []
+  }
+]

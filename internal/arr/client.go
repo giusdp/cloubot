@@ -12,8 +12,8 @@ import (
 )
 
 type client struct {
-	queueURL   string
-	commandURL string
+	base       *url.URL
+	queueQuery url.Values
 	apiKey     string
 	http       *http.Client
 }
@@ -23,13 +23,11 @@ func newClient(baseURL, apiKey string, query url.Values) (client, error) {
 	if err != nil {
 		return client{}, fmt.Errorf("base url: %w", err)
 	}
-	queue := u.JoinPath("api/v3/queue")
 	query.Set("pageSize", "1000")
-	queue.RawQuery = query.Encode()
 
 	return client{
-		queueURL:   queue.String(),
-		commandURL: u.JoinPath("api/v3/command").String(),
+		base:       u,
+		queueQuery: query,
 		apiKey:     apiKey,
 		http:       &http.Client{Timeout: 10 * time.Second},
 	}, nil
@@ -53,29 +51,37 @@ func drain(body io.ReadCloser) {
 	_ = body.Close()
 }
 
-func fetchQueue[T any](ctx context.Context, c client) ([]T, error) {
-	resp, err := c.do(ctx, http.MethodGet, c.queueURL, nil)
+func (c client) getJSON(ctx context.Context, path string, query url.Values, v any) error {
+	u := c.base.JoinPath(path)
+	u.RawQuery = query.Encode()
+	resp, err := c.do(ctx, http.MethodGet, u.String(), nil)
 	if err != nil {
-		return nil, fmt.Errorf("queue: %w", err)
+		return err
 	}
 	defer drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("queue: unexpected status %s", resp.Status)
+		return fmt.Errorf("unexpected status %s", resp.Status)
 	}
+	if err := json.NewDecoder(resp.Body).Decode(v); err != nil {
+		return fmt.Errorf("decode: %w", err)
+	}
+	return nil
+}
 
+func fetchQueue[T any](ctx context.Context, c client) ([]T, error) {
 	var page struct {
 		Records []T `json:"records"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&page); err != nil {
-		return nil, fmt.Errorf("queue: decode: %w", err)
+	if err := c.getJSON(ctx, "api/v3/queue", c.queueQuery, &page); err != nil {
+		return nil, fmt.Errorf("queue: %w", err)
 	}
 	return page.Records, nil
 }
 
 func (c client) refreshDownloads(ctx context.Context) error {
 	body := strings.NewReader(`{"name":"RefreshMonitoredDownloads"}`)
-	resp, err := c.do(ctx, http.MethodPost, c.commandURL, body)
+	resp, err := c.do(ctx, http.MethodPost, c.base.JoinPath("api/v3/command").String(), body)
 	if err != nil {
 		return fmt.Errorf("refresh downloads: %w", err)
 	}

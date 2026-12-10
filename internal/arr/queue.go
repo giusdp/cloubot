@@ -21,6 +21,7 @@ type QueueItem struct {
 	Progress    float64     `json:"progress"`
 	SecondsLeft int64       `json:"secondsLeft"`
 	PosterURL   string      `json:"posterUrl,omitempty"`
+	StillURL    string      `json:"stillUrl,omitempty"`
 	Episodes    int         `json:"episodes,omitempty"`
 	Downloads   []QueueItem `json:"downloads,omitempty"`
 }

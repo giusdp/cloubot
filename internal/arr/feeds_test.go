@@ -1,6 +1,7 @@
 package arr
 
 import (
+	"log/slog"
 	"testing"
 
 	"github.com/giusdp/cloubot/internal/config"
@@ -25,7 +26,7 @@ func TestNewSources(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			sources, err := NewSources(tt.radarr, tt.sonarr)
+			sources, err := NewSources(tt.radarr, tt.sonarr, slog.New(slog.DiscardHandler))
 
 			require.NoError(t, err)
 			var got []Feed
@@ -38,7 +39,7 @@ func TestNewSources(t *testing.T) {
 }
 
 func TestNewSourcesRejectsBadURL(t *testing.T) {
-	_, err := NewSources(config.Arr{URL: "://radarr", APIKey: "radarr-key"}, config.Arr{})
+	_, err := NewSources(config.Arr{URL: "://radarr", APIKey: "radarr-key"}, config.Arr{}, slog.New(slog.DiscardHandler))
 
 	require.ErrorContains(t, err, "radarr")
 }

@@ -58,7 +58,7 @@ func run() error {
 		}
 	}()
 
-	sources, err := arr.NewSources(cfg.Radarr, cfg.Sonarr)
+	sources, err := arr.NewSources(cfg.Radarr, cfg.Sonarr, logger)
 	if err != nil {
 		return err
 	}

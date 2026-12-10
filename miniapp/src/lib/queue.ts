@@ -16,6 +16,7 @@ export interface QueueItem {
   progress: number
   secondsLeft: number
   posterUrl?: string
+  stillUrl?: string
   episodes?: number
   downloads?: QueueItem[]
 }

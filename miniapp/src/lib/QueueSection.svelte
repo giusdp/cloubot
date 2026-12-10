@@ -38,7 +38,7 @@
 
 <BlockTitle>{title}</BlockTitle>
 {#if items}
-  <List strong inset>
+  <List strong inset class="rounded-xl">
     {#each items as item (item.id)}
       <QueueRow {item} />
     {:else}

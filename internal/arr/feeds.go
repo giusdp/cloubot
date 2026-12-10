@@ -3,6 +3,7 @@ package arr
 import (
 	"context"
 	"fmt"
+	"log/slog"
 
 	"github.com/giusdp/cloubot/internal/config"
 )
@@ -20,7 +21,7 @@ type Source interface {
 	Refresh(ctx context.Context) error
 }
 
-func NewSources(radarr, sonarr config.Arr) ([]Source, error) {
+func NewSources(radarr, sonarr config.Arr, logger *slog.Logger) ([]Source, error) {
 	var sources []Source
 	if radarr.URL != "" {
 		r, err := newRadarr(radarr.URL, radarr.APIKey)
@@ -30,7 +31,7 @@ func NewSources(radarr, sonarr config.Arr) ([]Source, error) {
 		sources = append(sources, r)
 	}
 	if sonarr.URL != "" {
-		s, err := newSonarr(sonarr.URL, sonarr.APIKey)
+		s, err := newSonarr(sonarr.URL, sonarr.APIKey, logger)
 		if err != nil {
 			return nil, fmt.Errorf("create sonarr client: %w", err)
 		}

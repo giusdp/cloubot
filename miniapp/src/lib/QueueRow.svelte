@@ -13,10 +13,6 @@
   <img src={item.posterUrl} alt="" loading="lazy" class="aspect-[2/3] w-12 rounded object-cover" />
 {/snippet}
 
-{#snippet indent()}
-  <div class="w-12"></div>
-{/snippet}
-
 {#snippet episodes()}
   {item.episodes} episodes
   <svg class="size-4 opacity-40 transition-transform" class:rotate-90={open} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -42,7 +38,14 @@
 </ListItem>
 {#if open && item.downloads}
   {#each item.downloads as download (download.id)}
-    <ListItem title={download.season} media={item.posterUrl ? indent : undefined}>
+    <ListItem title={download.season}>
+      {#snippet media()}
+        {#if download.stillUrl}
+          <img src={download.stillUrl} alt="" loading="lazy" class="aspect-video w-20 rounded object-cover" />
+        {:else}
+          <div class="aspect-video w-20 rounded bg-hint/15"></div>
+        {/if}
+      {/snippet}
       {#snippet subtitle()}<QueueProgress item={download} />{/snippet}
     </ListItem>
   {/each}
