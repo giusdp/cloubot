@@ -12,6 +12,7 @@ go.work
 # miniapp
 miniapp/node_modules/
 miniapp/dist/*
+miniapp/.svelte-check/
 !miniapp/dist/.gitkeep
 miniapp/*.local
 .DS_Store

@@ -23,3 +23,7 @@ updates:
     groups:
       miniapp-deps:
         patterns: ["*"]
+    ignore:
+      # svelte-check runs on TypeScript 6's JS API; TypeScript 7 is installed as @typescript/native.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]

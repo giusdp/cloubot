@@ -19,6 +19,9 @@ import (
 	"golang.org/x/sync/errgroup"
 )
 
+// version is set at build time with -ldflags "-X main.version=...".
+var version = "dev"
+
 func main() {
 	if err := run(); err != nil {
 		slog.Error("fatal", "err", err)
@@ -38,6 +41,7 @@ func run() error {
 
 	logger := logging.ConfigureLogger(os.Stdout, cfg.LogLevel, cfg.LogFormat)
 	slog.SetDefault(logger)
+	logger.Info("starting cloubot", "version", version)
 
 	b, err := bot.New(cfg.TelegramToken, cfg.MiniAppURL, logger)
 	if err != nil {

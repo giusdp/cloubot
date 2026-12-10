@@ -7,5 +7,6 @@
 cloubot
 miniapp/node_modules
 miniapp/dist
+miniapp/.svelte-check
 Dockerfile
 .dockerignore
