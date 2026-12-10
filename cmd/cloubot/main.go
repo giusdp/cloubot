@@ -58,27 +58,17 @@ func run() error {
 		}
 	}()
 
-	radarr, err := arr.NewRadarr(cfg.RadarrURL, cfg.RadarrAPIKey)
+	feeds, err := arr.NewFeeds(cfg.Radarr, cfg.Sonarr)
 	if err != nil {
-		return fmt.Errorf("create radarr client: %w", err)
-	}
-	sonarr, err := arr.NewSonarr(cfg.SonarrURL, cfg.SonarrAPIKey)
-	if err != nil {
-		return fmt.Errorf("create sonarr client: %w", err)
-	}
-
-	feeds := map[string]poller.Source{
-		"movies": radarr,
-		"shows":  sonarr.Shows(),
-		"anime":  sonarr.Anime(),
+		return err
 	}
 
 	g, ctx := errgroup.WithContext(ctx)
 
-	names := make([]string, 0, len(feeds))
-	for name, source := range feeds {
-		names = append(names, name)
-		p := poller.New(source, brk, name, cfg.PollInterval, logger)
+	webFeeds := make([]web.Feed, 0, len(feeds))
+	for _, f := range feeds {
+		webFeeds = append(webFeeds, web.Feed{Name: f.Name, Title: f.Title})
+		p := poller.New(f.Source, brk, f.Name, cfg.PollInterval, logger)
 		g.Go(func() error { return p.Run(ctx) })
 	}
 
@@ -86,7 +76,7 @@ func run() error {
 		Addr:     cfg.HTTPAddr,
 		Static:   miniapp.FS(),
 		Watcher:  brk,
-		Feeds:    names,
+		Feeds:    webFeeds,
 		BotToken: cfg.TelegramToken,
 		Members:  b.Members(cfg.GroupChatID),
 	}, logger)

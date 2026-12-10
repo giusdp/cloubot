@@ -78,7 +78,7 @@ func testOptions() Options {
 	return Options{
 		Static:   fstest.MapFS{},
 		Watcher:  &fakeWatcher{values: [][]byte{[]byte("[]")}},
-		Feeds:    []string{"movies"},
+		Feeds:    []Feed{{Name: "movies", Title: "Movies"}},
 		BotToken: testBotToken,
 		Members:  newFakeMembers(),
 	}
@@ -91,7 +91,7 @@ func TestCreateSession(t *testing.T) {
 		memberErr  error
 		wantStatus int
 	}{
-		{"group member", signInitData(testBotToken, memberID, time.Now()), nil, http.StatusNoContent},
+		{"group member", signInitData(testBotToken, memberID, time.Now()), nil, http.StatusOK},
 		{"not a group member", signInitData(testBotToken, strangerID, time.Now()), nil, http.StatusForbidden},
 		{"signed with another token", signInitData("2:other-token", memberID, time.Now()), nil, http.StatusUnauthorized},
 		{"older than a day", signInitData(testBotToken, memberID, time.Now().Add(-25*time.Hour)), nil, http.StatusUnauthorized},
@@ -111,10 +111,11 @@ func TestCreateSession(t *testing.T) {
 
 			assert.Equal(t, tt.wantStatus, rec.Code)
 			cookies := rec.Result().Cookies()
-			if tt.wantStatus != http.StatusNoContent {
+			if tt.wantStatus != http.StatusOK {
 				assert.Empty(t, cookies)
 				return
 			}
+			assert.JSONEq(t, `[{"name":"movies","title":"Movies"}]`, rec.Body.String())
 			require.Len(t, cookies, 1)
 			c := cookies[0]
 			assert.Equal(t, sessionCookie, c.Name)

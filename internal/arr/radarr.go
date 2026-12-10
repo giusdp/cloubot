@@ -9,7 +9,7 @@ type Radarr struct {
 	client client
 }
 
-func NewRadarr(baseURL, apiKey string) (*Radarr, error) {
+func newRadarr(baseURL, apiKey string) (*Radarr, error) {
 	c, err := newClient(baseURL, apiKey, url.Values{"includeMovie": {"true"}})
 	if err != nil {
 		return nil, err

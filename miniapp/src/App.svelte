@@ -12,10 +12,10 @@
 <main>
   {#await session}
     <p class="muted">Signing in…</p>
-  {:then}
-    <QueueSection title="Movies" source="movies" onclosed={reconnect} />
-    <QueueSection title="Shows" source="shows" onclosed={reconnect} />
-    <QueueSection title="Anime" source="anime" onclosed={reconnect} />
+  {:then feeds}
+    {#each feeds as feed (feed.name)}
+      <QueueSection title={feed.title} source={feed.name} onclosed={reconnect} />
+    {/each}
   {:catch error}
     <p class="muted">{error.message}</p>
   {/await}

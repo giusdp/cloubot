@@ -1,3 +1,8 @@
+export interface Feed {
+  name: string
+  title: string
+}
+
 export interface QueueItem {
   id: number
   title: string

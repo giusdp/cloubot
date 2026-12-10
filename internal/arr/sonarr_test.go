@@ -22,7 +22,7 @@ func TestSonarrQueues(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	sonarr, err := NewSonarr(srv.URL, "sonarr-key")
+	sonarr, err := newSonarr(srv.URL, "sonarr-key")
 	require.NoError(t, err)
 
 	tests := []struct {

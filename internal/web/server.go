@@ -20,11 +20,16 @@ type Server struct {
 	logger *slog.Logger
 }
 
+type Feed struct {
+	Name  string `json:"name"`
+	Title string `json:"title"`
+}
+
 type Options struct {
 	Addr     string
 	Static   fs.FS
 	Watcher  QueueWatcher
-	Feeds    []string
+	Feeds    []Feed
 	BotToken string
 	Members  MemberChecker
 }

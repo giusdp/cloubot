@@ -63,7 +63,7 @@ func (a *authenticator) authorize(w http.ResponseWriter, r *http.Request, userID
 	return false
 }
 
-func (a *authenticator) signIn() http.Handler {
+func (a *authenticator) signIn(next http.Handler) http.Handler {
 	return a.sessions.LoadAndSave(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		initData, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<10))
 		if err != nil {
@@ -88,7 +88,7 @@ func (a *authenticator) signIn() http.Handler {
 			return
 		}
 		a.sessions.Put(r.Context(), userIDKey, userID)
-		w.WriteHeader(http.StatusNoContent)
+		next.ServeHTTP(w, r)
 	}))
 }
 

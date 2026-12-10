@@ -10,7 +10,7 @@ type Sonarr struct {
 	client client
 }
 
-func NewSonarr(baseURL, apiKey string) (*Sonarr, error) {
+func newSonarr(baseURL, apiKey string) (*Sonarr, error) {
 	c, err := newClient(baseURL, apiKey, url.Values{"includeSeries": {"true"}})
 	if err != nil {
 		return nil, err

@@ -22,7 +22,7 @@ func TestRadarrQueue(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	radarr, err := NewRadarr(srv.URL, "radarr-key")
+	radarr, err := newRadarr(srv.URL, "radarr-key")
 	require.NoError(t, err)
 
 	got, err := radarr.Queue(t.Context())

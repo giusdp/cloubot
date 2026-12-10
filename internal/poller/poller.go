@@ -10,23 +10,19 @@ import (
 	"github.com/giusdp/cloubot/internal/arr"
 )
 
-type Source interface {
-	Queue(ctx context.Context) ([]arr.QueueItem, error)
-}
-
 type Publisher interface {
 	Put(ctx context.Context, key string, value []byte) error
 }
 
 type Poller struct {
-	source   Source
+	source   arr.Source
 	pub      Publisher
 	key      string
 	interval time.Duration
 	logger   *slog.Logger
 }
 
-func New(source Source, pub Publisher, key string, interval time.Duration, logger *slog.Logger) *Poller {
+func New(source arr.Source, pub Publisher, key string, interval time.Duration, logger *slog.Logger) *Poller {
 	return &Poller{source: source, pub: pub, key: key, interval: interval, logger: logger.With("key", key)}
 }
 

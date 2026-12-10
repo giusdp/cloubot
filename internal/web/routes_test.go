@@ -1,6 +1,7 @@
 package web
 
 import (
+	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -8,6 +9,7 @@ import (
 	"testing/fstest"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestRouter(t *testing.T) {
@@ -59,4 +61,17 @@ func TestRouterStreamWatchesFeedName(t *testing.T) {
 	h.ServeHTTP(rec, req)
 
 	assert.Equal(t, "movies", watcher.key)
+}
+
+func TestRouterSignInReturnsFeeds(t *testing.T) {
+	opts := testOptions()
+	opts.Feeds = []Feed{{Name: "movies", Title: "Movies"}, {Name: "anime", Title: "Anime"}}
+
+	res := signIn(newRouter(opts, slog.New(slog.DiscardHandler)), memberID)
+
+	body, err := io.ReadAll(res.Body)
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusOK, res.StatusCode)
+	assert.Equal(t, "application/json", res.Header.Get("Content-Type"))
+	assert.JSONEq(t, `[{"name":"movies","title":"Movies"},{"name":"anime","title":"Anime"}]`, string(body))
 }
