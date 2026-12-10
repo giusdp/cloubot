@@ -59,7 +59,7 @@
 
   .status {
     position: fixed;
-    right: 0.75rem;
+    left: 1rem;
     bottom: calc(
       0.5rem + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom)) +
         var(--tg-content-safe-area-inset-bottom, 0px)

@@ -10,7 +10,7 @@
     onclosed: (opened: boolean) => void
     connected?: boolean
   }
-  let { title, source, generation, onclosed, connected = $bindable(false) }: Props = $props()
+  let { title, source, generation, onclosed, connected = $bindable() }: Props = $props()
 
   let items = $state.raw<QueueItem[] | null>(null)
   let openedIn = 0
