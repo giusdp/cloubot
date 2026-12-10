@@ -20,8 +20,8 @@
       {#if item.size > 0}
         <span>{formatBytes(item.size - item.sizeLeft)} / {formatBytes(item.size)}</span>
       {/if}
-      {#if item.timeLeft > 0}
-        <span>{formatDuration(item.timeLeft)} left</span>
+      {#if item.secondsLeft > 0}
+        <span>{formatDuration(item.secondsLeft)} left</span>
       {/if}
     </div>
     {#if item.message}

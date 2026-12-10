@@ -9,13 +9,11 @@ export interface QueueItem {
   size: number
   sizeLeft: number
   progress: number
-  // Go time.Duration, in nanoseconds.
-  timeLeft: number
+  secondsLeft: number
   posterUrl?: string
 }
 
-export function formatDuration(ns: number): string {
-  const total = Math.round(ns / 1e9)
+export function formatDuration(total: number): string {
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
   const s = total % 60

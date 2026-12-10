@@ -8,18 +8,18 @@ import (
 )
 
 type QueueItem struct {
-	ID        int           `json:"id"`
-	Title     string        `json:"title"`
-	Year      int           `json:"year"`
-	Season    string        `json:"season,omitempty"`
-	Status    string        `json:"status"`
-	State     string        `json:"state"`
-	Message   string        `json:"message,omitempty"`
-	Size      int64         `json:"size"`
-	SizeLeft  int64         `json:"sizeLeft"`
-	Progress  float64       `json:"progress"`
-	TimeLeft  time.Duration `json:"timeLeft"`
-	PosterURL string        `json:"posterUrl,omitempty"`
+	ID          int     `json:"id"`
+	Title       string  `json:"title"`
+	Year        int     `json:"year"`
+	Season      string  `json:"season,omitempty"`
+	Status      string  `json:"status"`
+	State       string  `json:"state"`
+	Message     string  `json:"message,omitempty"`
+	Size        int64   `json:"size"`
+	SizeLeft    int64   `json:"sizeLeft"`
+	Progress    float64 `json:"progress"`
+	SecondsLeft int64   `json:"secondsLeft"`
+	PosterURL   string  `json:"posterUrl,omitempty"`
 }
 
 type queueRecord struct {
@@ -35,17 +35,17 @@ type queueRecord struct {
 func (r queueRecord) item(m media) QueueItem {
 	size, sizeLeft := int64(r.Size), int64(r.SizeLeft)
 	return QueueItem{
-		ID:        r.ID,
-		Title:     m.Title,
-		Year:      m.Year,
-		PosterURL: posterURL(m.Images),
-		Status:    r.Status,
-		State:     r.TrackedDownloadState,
-		Message:   r.ErrorMessage,
-		Size:      size,
-		SizeLeft:  sizeLeft,
-		Progress:  progress(size, sizeLeft),
-		TimeLeft:  parseTimeLeft(r.TimeLeft),
+		ID:          r.ID,
+		Title:       m.Title,
+		Year:        m.Year,
+		PosterURL:   posterURL(m.Images),
+		Status:      r.Status,
+		State:       r.TrackedDownloadState,
+		Message:     r.ErrorMessage,
+		Size:        size,
+		SizeLeft:    sizeLeft,
+		Progress:    progress(size, sizeLeft),
+		SecondsLeft: int64(parseTimeLeft(r.TimeLeft).Seconds()),
 	}
 }
 
