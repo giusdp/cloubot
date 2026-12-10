@@ -7,47 +7,58 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 )
 
 type client struct {
-	queueURL string
-	apiKey   string
-	http     *http.Client
+	queueURL   string
+	commandURL string
+	apiKey     string
+	http       *http.Client
 }
 
 func newClient(baseURL, apiKey string, query url.Values) (client, error) {
 	u, err := url.Parse(baseURL)
 	if err != nil {
-		return client{}, fmt.Errorf("queue url: %w", err)
+		return client{}, fmt.Errorf("base url: %w", err)
 	}
-	u = u.JoinPath("api/v3/queue")
+	queue := u.JoinPath("api/v3/queue")
 	query.Set("pageSize", "1000")
-	u.RawQuery = query.Encode()
+	queue.RawQuery = query.Encode()
 
 	return client{
-		queueURL: u.String(),
-		apiKey:   apiKey,
-		http:     &http.Client{Timeout: 10 * time.Second},
+		queueURL:   queue.String(),
+		commandURL: u.JoinPath("api/v3/command").String(),
+		apiKey:     apiKey,
+		http:       &http.Client{Timeout: 10 * time.Second},
 	}, nil
 }
 
-func fetchQueue[T any](ctx context.Context, c client) ([]T, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.queueURL, nil)
+func (c client) do(ctx context.Context, method, url string, body io.Reader) (*http.Response, error) {
+	req, err := http.NewRequestWithContext(ctx, method, url, body)
 	if err != nil {
-		return nil, fmt.Errorf("queue request: %w", err)
+		return nil, err
 	}
 	req.Header.Set("X-Api-Key", c.apiKey)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	return c.http.Do(req)
+}
 
-	resp, err := c.http.Do(req)
+func drain(body io.ReadCloser) {
+	// Reading to EOF lets the transport reuse the connection for the next poll.
+	_, _ = io.Copy(io.Discard, io.LimitReader(body, 64<<10))
+	_ = body.Close()
+}
+
+func fetchQueue[T any](ctx context.Context, c client) ([]T, error) {
+	resp, err := c.do(ctx, http.MethodGet, c.queueURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("queue: %w", err)
 	}
-	defer func() {
-		// Reading to EOF lets the transport reuse the connection for the next poll.
-		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
-		_ = resp.Body.Close()
-	}()
+	defer drain(resp.Body)
 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("queue: unexpected status %s", resp.Status)
@@ -60,4 +71,18 @@ func fetchQueue[T any](ctx context.Context, c client) ([]T, error) {
 		return nil, fmt.Errorf("queue: decode: %w", err)
 	}
 	return page.Records, nil
+}
+
+func (c client) refreshDownloads(ctx context.Context) error {
+	body := strings.NewReader(`{"name":"RefreshMonitoredDownloads"}`)
+	resp, err := c.do(ctx, http.MethodPost, c.commandURL, body)
+	if err != nil {
+		return fmt.Errorf("refresh downloads: %w", err)
+	}
+	defer drain(resp.Body)
+
+	if resp.StatusCode/100 != 2 {
+		return fmt.Errorf("refresh downloads: unexpected status %s", resp.Status)
+	}
+	return nil
 }

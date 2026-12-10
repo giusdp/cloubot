@@ -15,6 +15,9 @@ type Feed struct {
 type Source interface {
 	Feeds() []Feed
 	Queues(ctx context.Context) (map[string][]QueueItem, error)
+	// Refresh asks the backend to check its download clients now instead of on its own
+	// one-minute schedule; the result shows up in a later Queues call.
+	Refresh(ctx context.Context) error
 }
 
 func NewSources(radarr, sonarr config.Arr) ([]Source, error) {

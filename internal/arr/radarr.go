@@ -39,3 +39,10 @@ func (r *Radarr) Queues(ctx context.Context) (map[string][]QueueItem, error) {
 	}
 	return map[string][]QueueItem{moviesFeed.Name: items}, nil
 }
+
+func (r *Radarr) Refresh(ctx context.Context) error {
+	if err := r.client.refreshDownloads(ctx); err != nil {
+		return fmt.Errorf("radarr: %w", err)
+	}
+	return nil
+}

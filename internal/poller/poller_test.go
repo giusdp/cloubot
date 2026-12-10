@@ -19,13 +19,19 @@ type sourceResult struct {
 }
 
 type fakeSource struct {
-	feeds   []arr.Feed
-	results []sourceResult
-	calls   chan struct{}
+	feeds     []arr.Feed
+	results   []sourceResult
+	calls     chan struct{}
+	refreshes chan struct{}
 }
 
 func newFakeSource(results ...sourceResult) *fakeSource {
-	return &fakeSource{feeds: []arr.Feed{{Name: "movies"}}, results: results, calls: make(chan struct{}, 100)}
+	return &fakeSource{
+		feeds:     []arr.Feed{{Name: "movies"}},
+		results:   results,
+		calls:     make(chan struct{}, 100),
+		refreshes: make(chan struct{}, 100),
+	}
 }
 
 func (f *fakeSource) Feeds() []arr.Feed { return f.feeds }
@@ -37,6 +43,11 @@ func (f *fakeSource) Queues(context.Context) (map[string][]arr.QueueItem, error)
 	}
 	f.calls <- struct{}{}
 	return r.queues, r.err
+}
+
+func (f *fakeSource) Refresh(context.Context) error {
+	f.refreshes <- struct{}{}
+	return nil
 }
 
 type put struct {
@@ -165,4 +176,20 @@ func TestRetriesAfterPublishError(t *testing.T) {
 	startPoller(t, newFakeSource(movies(queueA)), pub, time.Millisecond)
 
 	assertPublished(t, pub, "movies", queueA)
+}
+
+func TestRefreshesTheSourceWhileSomethingIsQueued(t *testing.T) {
+	src := newFakeSource(movies(queueA))
+	startPoller(t, src, newFakePublisher(), time.Hour)
+
+	receive(t, src.refreshes)
+}
+
+func TestDoesNotRefreshTheSourceWhenNothingIsQueued(t *testing.T) {
+	src := newFakeSource(sourceResult{queues: map[string][]arr.QueueItem{"movies": {}}})
+	startPoller(t, src, newFakePublisher(), time.Millisecond)
+
+	receive(t, src.calls)
+	receive(t, src.calls)
+	assert.Empty(t, src.refreshes)
 }

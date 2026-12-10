@@ -1,6 +1,7 @@
 package arr
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -70,4 +71,34 @@ func TestNewClientRejectsInvalidURL(t *testing.T) {
 	_, err := newClient("http://[::1", "test-key", url.Values{})
 
 	require.Error(t, err)
+}
+
+func TestRefreshDownloads(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, http.MethodPost, r.Method)
+		assert.Equal(t, "/api/v3/command", r.URL.Path)
+		assert.Equal(t, "test-key", r.Header.Get("X-Api-Key"))
+		body, err := io.ReadAll(r.Body)
+		assert.NoError(t, err)
+		assert.JSONEq(t, `{"name":"RefreshMonitoredDownloads"}`, string(body))
+		w.WriteHeader(http.StatusCreated)
+	}))
+	t.Cleanup(srv.Close)
+
+	c, err := newClient(srv.URL, "test-key", url.Values{})
+	require.NoError(t, err)
+
+	require.NoError(t, c.refreshDownloads(t.Context()))
+}
+
+func TestRefreshDownloadsHTTPError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+	}))
+	t.Cleanup(srv.Close)
+
+	c, err := newClient(srv.URL, "test-key", url.Values{})
+	require.NoError(t, err)
+
+	require.ErrorContains(t, c.refreshDownloads(t.Context()), "403")
 }

@@ -72,4 +72,13 @@ func (p *Poller) poll(ctx context.Context, last map[string][]byte) {
 		p.logger.Debug("queue published", "key", key, "items", len(items))
 		last[key] = data
 	}
+
+	for _, items := range queues {
+		if len(items) > 0 {
+			if err := p.source.Refresh(ctx); err != nil && ctx.Err() == nil {
+				p.logger.Warn("refresh downloads failed", "err", err)
+			}
+			return
+		}
+	}
 }

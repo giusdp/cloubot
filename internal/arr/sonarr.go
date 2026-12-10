@@ -65,6 +65,13 @@ func (d *download) label() string {
 	return seasonRange(d.first, d.last)
 }
 
+func (s *Sonarr) Refresh(ctx context.Context) error {
+	if err := s.client.refreshDownloads(ctx); err != nil {
+		return fmt.Errorf("sonarr: %w", err)
+	}
+	return nil
+}
+
 func (d *download) showID() string {
 	return fmt.Sprintf("series-%d-%s", d.seriesID, seasonRange(d.first, d.last))
 }
